@@ -1,0 +1,1 @@
+import{defineProperty as e}from"../../_virtual/_rollupPluginBabelHelpers.js";class r{constructor(r){e(this,"vertices",void 0);this.vertices=[r]}addVertex(e){this.vertices.push(e)}}export{r as Cluster};

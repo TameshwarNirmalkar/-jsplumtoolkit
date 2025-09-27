@@ -1,0 +1,1 @@
+import{Magnetizer as e}from"../core/magnetizer.js";class t extends e{executeAtEvent(e,t){const o=this.container,s=this.getContainerPosition(o),i=e.pageX-s.x+o.scrollLeft,n=e.pageY-s.y+o.scrollTop;this.executeAtPoint({x:i,y:n},t)}}export{t as BrowserUIMagnetizer};

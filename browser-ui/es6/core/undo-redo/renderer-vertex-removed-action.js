@@ -1,0 +1,1 @@
+class s{constructor(s,t,e){this.renderer=s;this.vertex=t;this.pos=e}redo(){}undo(){this.renderer.setPosition(this.vertex,this.pos.x,this.pos.y)}hasDeltas(){return this.vertex!=null}}export{s as ToolkitRendererVertexRemovedAction};

@@ -1,0 +1,275 @@
+/**
+    Core default styles for JsPlumb UI
+
+    Copyright 2025 https://jsplumbtoolkit.com
+*/
+
+:root {
+
+  --jtk-highlight-color:#9acd32;
+  --jtk-surface-selected-element-border-color:var(--jtk-highlight-color);
+  --jtk-elastic-group-resize-background: #4ea75866;
+  --jtk-elastic-group-resize-outline:2px solid forestgreen;
+
+  --jtk-default-vertex-border:1px solid;
+  --jtk-default-vertex-border-radius:3px;
+
+  --jtk-size-default-node-width:120px;
+  --jtk-size-default-node-height:80px;
+
+  --jtk-size-default-group-width:300px;
+  --jtk-size-default-group-height:300px;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     SURFACE COMPONENT                                                              */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+
+/*
+    Assigned to SVG elements for edges. This style allows overlays to paint outside the bounds, and
+    for arbitrary stroke widths for connectors.
+ */
+.jtk-connector {
+  overflow:visible;
+}
+
+/*
+    Assigned to every Node managed by an instance of JsPlumb. They are required to be positioned absolute, to
+    enable dragging to work properly. We set a `move` cursor on nodes as we assume they are, by default, draggable.
+    There are a couple of rules below which reset the cursor in the event that the node is not draggable.
+*/
+.jtk-node {
+  position: absolute;
+  box-sizing: border-box;
+  cursor:move;
+}
+
+/*
+    Assigned to every Group managed by an instance of the Toolkit. They are required to be positioned absolute, to
+    enable dragging to work properly. We set overflow:visible on Group elements too, as a drag outside of the bounds
+    is automatically reverted anyway, and without overflow:visible you cannot drag a node to some other element. You can
+    also drag a node out of the element's viewport and if you drop it you can never get it back. We set a `move` cursor on
+    groups as we assume they are, by default, draggable. There are a couple of rules below which reset the cursor in the
+    event that the node is not draggable.
+*/
+.jtk-group {
+  position: absolute;
+  overflow: visible;
+  box-sizing: border-box;
+  cursor:move;
+}
+
+/**
+* Set cursor to default when a node/group has the not draggable attribute set, or when the surface has written the not
+* draggable attribute to its container
+*/
+.jtk-node[data-jtk-not-draggable='true'], .jtk-node[data-jtk-not-draggable='true'],
+.jtk-surface[data-jtk-elements-draggable='false'] .jtk-node, .jtk-surface[data-jtk-elements-draggable='false'] .jtk-group {
+  cursor:default;
+}
+
+
+/**
+    From 6.7.0 onwards we can use SVG elements as groups and group content containers.  So we also set overflow:visible for these.
+ */
+.jtk-group svg {
+  overflow:visible;
+}
+
+/**
+  Styles for default node/group (ie. when no template or component is mapped and JsPlumb uses a default representation).
+ */
+@mixin default-vertex {
+  border: var(--jtk-default-vertex-border);
+  border-radius: var(--jtk-default-vertex-border-radius);
+}
+
+/*
+ Basic styles for the case that no component/template was provided for a node.
+ */
+.jtk-default-node {
+  width: var(--jtk-size-default-node-width);
+  height: var(--jtk-size-default-node-height);
+  @include default-vertex();
+}
+
+/*
+ Basic styles for the case that no component/template was provided for a group.
+ */
+.jtk-default-group {
+  width: var(--jtk-size-default-group-width);
+  height: var(--jtk-size-default-group-height);
+  @include default-vertex();
+}
+
+/*
+    Default behaviour for children of a collapsed group - hide them.
+ */
+[data-jtk-group].jtk-group-collapsed [data-jtk-managed] {
+  display:none;
+}
+
+/**
+  Resize frame for elastic groups.
+ */
+.jtk-surface-elastic-group-resize {
+  position:absolute;
+  outline:var(--jtk-elastic-group-resize-outline);
+  background-color:var(--jtk-elastic-group-resize-background);
+  box-sizing:border-box;
+}
+
+/*
+
+    This is the attribute used to mark which part of a Group DOM element should contain the child Nodes. We mark it
+    as having `position:relative` so that the absolute positioned Nodes are drawn correctly.
+*/
+[data-jtk-group-content] {
+  position:relative;
+}
+
+/**
+    Assigned to shapes drawn by a shape library. This rule allows us to be agnostic of the stroke width.
+ */
+.jtk-shape {
+  overflow:visible;
+}
+
+/*
+    This style was created in response to this Chrome bug:
+    http://stackoverflow.com/questions/13758215/artifacts-when-css-scaled-in-chrome
+
+    Basically it's about how sometimes there can be artefacts left on screen when the user drags an element. It seems
+    the issue has been fixed in more recent versions of Chrome, but the style is left here in case you come across
+    the problem.
+*/
+.jtk-node.jtk-drag {
+  /*-webkit-backface-visibility: hidden;*/
+}
+
+/*
+    Suppresses the pointer events on an element that was created by Katavorio in response to a drag in which the element
+    should first be cloned. Having this clone ignore pointer events means there is less chance that any other
+    mouse activity (such as click) on the original element will not be consumed by katavorio.
+ */
+.katavorio-clone-drag {
+  pointer-events:none;
+  margin:0 !important;
+}
+
+/*
+    Assigned to an element that is the `Container` in a `render` call.
+    Elements that are acting as Surface widgets should have overflow:hidden set to prevent libs from
+    scrolling them during drag (we don't want scrollbars; we have an infinite canvas). Position is set to
+    `relative` as this is the parent for nodes, which are positioned absolute (and for absolute positioning
+    to work, you need to ensure the parent node has `position:relative`). This style also sets some default
+    values for the cursor - using a `grab` cursor where supported.
+*/
+.jtk-surface {
+  overflow: hidden !important;
+  position: relative;
+  cursor: move;
+  cursor: -moz-grab;
+  cursor: -webkit-grab;
+
+
+  /**
+    When an edge is being dragged, change the canvas cursor to default.
+  */
+  &.jtk-surface-edge-dragging {
+    cursor:default;
+  }
+
+  /*
+      For IE10+. As discussed on this page:
+
+      https://msdn.microsoft.com/en-us/library/ie/jj583807(v=vs.85).aspx
+
+      Microsoft have very helpfully implemented default behaviours for a bunch of touch events and
+      then consumed the events so you don't have to be bothered by them. They've "done a lot of research"
+      about this stuff and put together a really great default experience for everyone in the entire world.
+  */
+  touch-action:none;
+
+  /*
+      Another Chrome issue that appears to have been fixed in later versions
+      http://stackoverflow.com/questions/15464055/css-transition-effect-makes-image-blurry-moves-image-1px-in-chrome
+  */
+  /*
+  -webkit-backface-visibility: hidden;
+  -webkit-transform: translateZ(0) scale(1.0, 1.0);
+  */
+
+}
+
+
+/**
+* Assigned to a Surface element when direct rendering is switched on - no pan or zoom, the underlying canvas scaled to fit its contents at zoom:1.
+ */
+.jtk-surface-direct-render {
+  overflow:hidden !important;
+}
+
+/*
+    Assigned to the surface when it is being panned. The default is to change the cursor (in browsers that support
+    a `grabbing` cursor), and to disable text selection.
+*/
+.jtk-surface-panning {
+  cursor: -moz-grabbing;
+  cursor: -webkit-grabbing;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/*
+    The work area in a surface renderer.
+*/
+.jtk-surface-canvas {
+  overflow: visible !important;
+}
+
+/*
+    Assigned to a Surface widget when panning is disabled (and therefore the app is relying on scrollbars when the content overflows).
+*/
+.jtk-surface-nopan {
+  overflow: scroll !important;
+  cursor:default;
+}
+
+/*
+    Assigned to some element that has been selected (either via lasso plugin or programmatically).
+*/
+.jtk-surface-selected-element {
+  border-color: var(--jtk-surface-selected-element-border-color);
+}
+
+/**
+  Assigned to Blank endpoints. This style does
+  not make the endpoint visible, but it gives it
+  a size, allowing a user to interact.
+ */
+//[data-jtk-endpoint-type='Blank'] {
+//  width:30px;
+//  height:30px;
+//  transform: translate(-50%, -50%);
+//}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     OVERLAYS                                                                       */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+
+/**
+    When label overlays have a blank label we set visibility to hidden
+    rather than toggling `display`, because we want the dimensions of the element still to be considered.
+ */
+.jtk-label-overlay:empty {
+  visibility: hidden;
+}

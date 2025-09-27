@@ -1,0 +1,1451 @@
+@charset "UTF-8";
+/**
+  Index file for JsPlumb CSS generation.
+ */
+/**
+    Core default styles for JsPlumb UI
+
+    Copyright 2025 https://jsplumbtoolkit.com
+*/
+:root {
+  --jtk-highlight-color:#9acd32;
+  --jtk-surface-selected-element-border-color:var(--jtk-highlight-color);
+  --jtk-elastic-group-resize-background: #4ea75866;
+  --jtk-elastic-group-resize-outline:2px solid forestgreen;
+  --jtk-default-vertex-border:1px solid;
+  --jtk-default-vertex-border-radius:3px;
+  --jtk-size-default-node-width:120px;
+  --jtk-size-default-node-height:80px;
+  --jtk-size-default-group-width:300px;
+  --jtk-size-default-group-height:300px;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     SURFACE COMPONENT                                                              */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+/*
+    Assigned to SVG elements for edges. This style allows overlays to paint outside the bounds, and
+    for arbitrary stroke widths for connectors.
+ */
+.jtk-connector {
+  overflow: visible;
+}
+
+/*
+    Assigned to every Node managed by an instance of JsPlumb. They are required to be positioned absolute, to
+    enable dragging to work properly. We set a `move` cursor on nodes as we assume they are, by default, draggable.
+    There are a couple of rules below which reset the cursor in the event that the node is not draggable.
+*/
+.jtk-node {
+  position: absolute;
+  box-sizing: border-box;
+  cursor: move;
+}
+
+/*
+    Assigned to every Group managed by an instance of the Toolkit. They are required to be positioned absolute, to
+    enable dragging to work properly. We set overflow:visible on Group elements too, as a drag outside of the bounds
+    is automatically reverted anyway, and without overflow:visible you cannot drag a node to some other element. You can
+    also drag a node out of the element's viewport and if you drop it you can never get it back. We set a `move` cursor on
+    groups as we assume they are, by default, draggable. There are a couple of rules below which reset the cursor in the
+    event that the node is not draggable.
+*/
+.jtk-group {
+  position: absolute;
+  overflow: visible;
+  box-sizing: border-box;
+  cursor: move;
+}
+
+/**
+* Set cursor to default when a node/group has the not draggable attribute set, or when the surface has written the not
+* draggable attribute to its container
+*/
+.jtk-node[data-jtk-not-draggable=true], .jtk-node[data-jtk-not-draggable=true],
+.jtk-surface[data-jtk-elements-draggable=false] .jtk-node, .jtk-surface[data-jtk-elements-draggable=false] .jtk-group {
+  cursor: default;
+}
+
+/**
+    From 6.7.0 onwards we can use SVG elements as groups and group content containers.  So we also set overflow:visible for these.
+ */
+.jtk-group svg {
+  overflow: visible;
+}
+
+/**
+  Styles for default node/group (ie. when no template or component is mapped and JsPlumb uses a default representation).
+ */
+/*
+ Basic styles for the case that no component/template was provided for a node.
+ */
+.jtk-default-node {
+  width: var(--jtk-size-default-node-width);
+  height: var(--jtk-size-default-node-height);
+  border: var(--jtk-default-vertex-border);
+  border-radius: var(--jtk-default-vertex-border-radius);
+}
+
+/*
+ Basic styles for the case that no component/template was provided for a group.
+ */
+.jtk-default-group {
+  width: var(--jtk-size-default-group-width);
+  height: var(--jtk-size-default-group-height);
+  border: var(--jtk-default-vertex-border);
+  border-radius: var(--jtk-default-vertex-border-radius);
+}
+
+/*
+    Default behaviour for children of a collapsed group - hide them.
+ */
+[data-jtk-group].jtk-group-collapsed [data-jtk-managed] {
+  display: none;
+}
+
+/**
+  Resize frame for elastic groups.
+ */
+.jtk-surface-elastic-group-resize {
+  position: absolute;
+  outline: var(--jtk-elastic-group-resize-outline);
+  background-color: var(--jtk-elastic-group-resize-background);
+  box-sizing: border-box;
+}
+
+/*
+
+    This is the attribute used to mark which part of a Group DOM element should contain the child Nodes. We mark it
+    as having `position:relative` so that the absolute positioned Nodes are drawn correctly.
+*/
+[data-jtk-group-content] {
+  position: relative;
+}
+
+/**
+    Assigned to shapes drawn by a shape library. This rule allows us to be agnostic of the stroke width.
+ */
+.jtk-shape {
+  overflow: visible;
+}
+
+/*
+    This style was created in response to this Chrome bug:
+    http://stackoverflow.com/questions/13758215/artifacts-when-css-scaled-in-chrome
+
+    Basically it's about how sometimes there can be artefacts left on screen when the user drags an element. It seems
+    the issue has been fixed in more recent versions of Chrome, but the style is left here in case you come across
+    the problem.
+*/
+.jtk-node.jtk-drag {
+  /*-webkit-backface-visibility: hidden;*/
+}
+
+/*
+    Suppresses the pointer events on an element that was created by Katavorio in response to a drag in which the element
+    should first be cloned. Having this clone ignore pointer events means there is less chance that any other
+    mouse activity (such as click) on the original element will not be consumed by katavorio.
+ */
+.katavorio-clone-drag {
+  pointer-events: none;
+  margin: 0 !important;
+}
+
+/*
+    Assigned to an element that is the `Container` in a `render` call.
+    Elements that are acting as Surface widgets should have overflow:hidden set to prevent libs from
+    scrolling them during drag (we don't want scrollbars; we have an infinite canvas). Position is set to
+    `relative` as this is the parent for nodes, which are positioned absolute (and for absolute positioning
+    to work, you need to ensure the parent node has `position:relative`). This style also sets some default
+    values for the cursor - using a `grab` cursor where supported.
+*/
+.jtk-surface {
+  overflow: hidden !important;
+  position: relative;
+  cursor: move;
+  cursor: -moz-grab;
+  cursor: -webkit-grab;
+  /**
+    When an edge is being dragged, change the canvas cursor to default.
+  */
+  /*
+      For IE10+. As discussed on this page:
+
+      https://msdn.microsoft.com/en-us/library/ie/jj583807(v=vs.85).aspx
+
+      Microsoft have very helpfully implemented default behaviours for a bunch of touch events and
+      then consumed the events so you don't have to be bothered by them. They've "done a lot of research"
+      about this stuff and put together a really great default experience for everyone in the entire world.
+  */
+  touch-action: none;
+  /*
+      Another Chrome issue that appears to have been fixed in later versions
+      http://stackoverflow.com/questions/15464055/css-transition-effect-makes-image-blurry-moves-image-1px-in-chrome
+  */
+  /*
+  -webkit-backface-visibility: hidden;
+  -webkit-transform: translateZ(0) scale(1.0, 1.0);
+  */
+}
+.jtk-surface.jtk-surface-edge-dragging {
+  cursor: default;
+}
+
+/**
+* Assigned to a Surface element when direct rendering is switched on - no pan or zoom, the underlying canvas scaled to fit its contents at zoom:1.
+ */
+.jtk-surface-direct-render {
+  overflow: hidden !important;
+}
+
+/*
+    Assigned to the surface when it is being panned. The default is to change the cursor (in browsers that support
+    a `grabbing` cursor), and to disable text selection.
+*/
+.jtk-surface-panning {
+  cursor: -moz-grabbing;
+  cursor: -webkit-grabbing;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/*
+    The work area in a surface renderer.
+*/
+.jtk-surface-canvas {
+  overflow: visible !important;
+}
+
+/*
+    Assigned to a Surface widget when panning is disabled (and therefore the app is relying on scrollbars when the content overflows).
+*/
+.jtk-surface-nopan {
+  overflow: scroll !important;
+  cursor: default;
+}
+
+/*
+    Assigned to some element that has been selected (either via lasso plugin or programmatically).
+*/
+.jtk-surface-selected-element {
+  border-color: var(--jtk-surface-selected-element-border-color);
+}
+
+/**
+  Assigned to Blank endpoints. This style does
+  not make the endpoint visible, but it gives it
+  a size, allowing a user to interact.
+ */
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     OVERLAYS                                                                       */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+/**
+    When label overlays have a blank label we set visibility to hidden
+    rather than toggling `display`, because we want the dimensions of the element still to be considered.
+ */
+.jtk-label-overlay:empty {
+  visibility: hidden;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     LASSO PLUGIN                                                                   */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+:root {
+  --jtk-lasso-border:rgb(49, 119, 184);
+  --jtk-lasso-background:WhiteSmoke;
+  --jtk-lasso-mask:#07234E;
+}
+
+/*
+    Assigned to the element used for node select with the mouse ("lasso").
+*/
+.jtk-lasso {
+  border: 2px solid var(--jtk-lasso-border);
+  background-color: var(--jtk-lasso-background);
+  opacity: 0.5;
+  display: none;
+  z-index: 20000;
+  position: absolute;
+}
+
+/*
+    This class is added to the document body on lasso drag start and removed at the end of lasso dragging. Its purpose
+    is to switch off text selection on all elements while the user is dragging the lasso.
+*/
+.jtk-lasso-select-defeat * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/**
+    Added to the lasso mask when it is operating in 'inverted' mode, ie. the excluded parts of the UI are covered, rather
+    than the normal mode in which the selected parts of the UI are covered.
+*/
+.jtk-lasso-mask {
+  position: fixed;
+  z-index: 20000;
+  display: none;
+  opacity: 0.5;
+  background-color: var(--jtk-lasso-mask);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     PAN BUTTONS PLUGIN                                                             */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+:root {
+  --jtk-surface-pan-background:Azure;
+  --jtk-surface-pan-hover-background:rgb(49, 119, 184);
+  --jtk-surface-pan-hover-foreground:white;
+  --jtk-surface-pan-active-background:var(--jtk-highlight-color);
+  --jtk-size-surface-pan-button:20px;
+}
+
+/*
+    Assigned to all pan buttons in a surface widget.
+*/
+.jtk-surface-pan {
+  background-color: var(--jtk-surface-pan-background);
+  opacity: 0.4;
+  text-align: center;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-transition: background-color 0.15s ease-in;
+  -moz-transition: background-color 0.15s ease-in;
+  -o-transition: background-color 0.15s ease-in;
+  transition: background-color 0.15s ease-in;
+  display: flex;
+  /*
+    Specific styles for the top and bottom pan buttons.
+    Top/bottom are 100% width and 20px high by default
+  */
+  /*
+    Specific styles for the left and right pan buttons.
+    Left/right pan buttons are 100% height and 20px wide
+  */
+  /*
+      Hover styles for all pan buttons.
+      On hover, change color, background color, font weight and opacity.
+  */
+}
+.jtk-surface-pan.jtk-surface-pan-top, .jtk-surface-pan.jtk-surface-pan-bottom {
+  width: 100%;
+  height: var(--jtk-size-surface-pan-button);
+  justify-content: center;
+}
+.jtk-surface-pan.jtk-surface-pan-left, .jtk-surface-pan.jtk-surface-pan-right {
+  width: var(--jtk-size-surface-pan-button);
+  height: 100%;
+  align-items: center;
+}
+.jtk-surface-pan:hover {
+  opacity: 0.6;
+  background-color: var(--jtk-surface-pan-hover-background);
+  color: var(--jtk-surface-pan-hover-foreground);
+  font-weight: bold;
+}
+
+/*
+    Assigned to a pan button when the user is pressing it.
+*/
+.jtk-surface-pan-active, .jtk-surface-pan-active:hover {
+  background-color: var(--jtk-surface-pan-active-background);
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     MINIVIEW PLUGIN                                                                */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+:root {
+  --jtk-miniview-background:white;
+  --jtk-miniview-border:2px solid #d4d8dc;
+  --jtk-miniview-panner-border:5px dotted WhiteSmoke;
+  --jtk-miniview-panner-background:rgb(178, 203, 215);
+  --jtk-miniview-element-background:rgb(96, 122, 134);
+  --jtk-miniview-group-element-border:3px solid black;
+  --jtk-miniview-collapse-color:WhiteSmoke;
+  --jtk-miniview-collapsed-background:#449ea6;
+  --jtk-miniview-collapsed-hover:#E4F013;
+}
+
+/*
+    Assigned to an element that is acting as a Miniview.
+    As with Surface, Miniview elements should have overflow:hidden set to prevent
+    libs from scrolling them during drag. This style also provides a default width/height for a miniview,
+    which you may wish to override.
+*/
+.jtk-miniview {
+  overflow: hidden !important;
+  width: 125px;
+  height: 125px;
+  position: absolute;
+  background-color: var(--jtk-miniview-background);
+  border: var(--jtk-miniview-border);
+  border-radius: 4px;
+  opacity: 0.8;
+}
+
+/*
+    Assigned to the element that shows the size of the related viewport in a Miniview widget, and which can be dragged to
+    move the surface.
+*/
+.jtk-miniview-panner {
+  border: var(--jtk-miniview-panner-border);
+  opacity: 0.4;
+  background-color: var(--jtk-miniview-panner-background);
+  cursor: move;
+  cursor: -moz-grab;
+  cursor: -webkit-grab;
+}
+
+/*
+    Assigned to the miniview's panner when it is being dragged.
+*/
+.jtk-miniview-panning {
+  cursor: -moz-grabbing;
+  cursor: -webkit-grabbing;
+}
+
+/*
+    Added to all elements displayed in a miniview.
+*/
+.jtk-miniview-element {
+  background-color: var(--jtk-miniview-element-background);
+  position: absolute;
+}
+
+/*
+    Added to Group elements displayed in a miniview
+*/
+.jtk-miniview-group-element {
+  background: transparent;
+  border: var(--jtk-miniview-group-element-border);
+}
+
+/*
+    Assigned to the collapse/expand miniview button
+*/
+.jtk-miniview-collapse {
+  color: var(--jtk-miniview-collapse-color);
+  position: absolute;
+  font-size: 18px;
+  top: -1px;
+  right: 3px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/*
+    The '-' symbol when the miniview is expanded
+*/
+.jtk-miniview-collapse:before {
+  content: "‒";
+}
+
+/*
+    Assigned to the miniview element when it is collapsed.
+*/
+.jtk-miniview-collapsed {
+  background-color: var(--jtk-miniview-collapsed-background);
+  border-radius: 4px;
+  height: 22px;
+  margin-right: 0;
+  padding: 4px;
+  width: 21px;
+}
+
+/*
+    Hide all children of the miniview (except the expand button) when it is collapsed so you don't see anything
+    poking through under the + icon.
+*/
+.jtk-miniview-collapsed .jtk-miniview-element, .jtk-miniview-collapsed .jtk-miniview-panner {
+  visibility: hidden;
+}
+
+/*
+    The '+' symbol when the miniview is collapsed.
+*/
+.jtk-miniview-collapsed .jtk-miniview-collapse:before {
+  content: "+";
+}
+
+/*
+    Hover state for the collapse/expand icon.
+*/
+.jtk-miniview-collapse:hover {
+  color: var(--jtk-miniview-collapsed-hover);
+}
+
+/**
+When clickToCenter is true on the miniview, set a pointer cursor on miniview elements to indicate they can be clicked.
+ */
+.jtk-miniview-click-to-center .jtk-miniview-element {
+  cursor: pointer;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     RESIZING TOOLS PLUGIN                                                           */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+:root {
+  --jtk-draw-handle-size:0.6rem;
+  --jtk-draw-border-size:0.6rem;
+  --jtk-draw-handle-background:var(--jtk-highlight-color);
+}
+
+/*
+    Assigned to the element that is drawn around some other element when a drawing operation is taking place, when that element is a DIV (ie. the
+    container is an HTML element, not an SVG element)
+*/
+div.jtk-draw-skeleton {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  outline: 2px solid var(--jtk-draw-handle-background);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/*
+    Assigned to the element that is drawn around some other element when a drawing operation is taking place, when that element is an SVG rect (ie. the
+    container is an SVG element, not an HTML element)
+*/
+rect.jtk-draw-skeleton {
+  stroke: var(--jtk-draw-handle-background);
+  stroke-width: 2;
+  fill: none;
+}
+
+/*
+    Assigned to every handle (top left, top right, bottom left, bottom right, center) in a draw skeleton.
+*/
+.jtk-draw-handle {
+  position: absolute;
+  width: var(--jtk-draw-handle-size);
+  height: var(--jtk-draw-handle-size);
+  background-color: var(--jtk-draw-handle-background);
+  pointer-events: all;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+/*
+    Assigned to the top left handle in a draw skeleton
+*/
+.jtk-draw-handle-tl {
+  left: 0;
+  top: 0;
+  cursor: nw-resize;
+  transform: translate(-50%, -50%);
+}
+
+/*
+    Assigned to the top right handle in a draw skeleton
+*/
+.jtk-draw-handle-tr {
+  right: 0;
+  top: 0;
+  cursor: ne-resize;
+  transform: translate(50%, -50%);
+}
+
+/*
+    Assigned to the bottom left handle in a draw skeleton
+*/
+.jtk-draw-handle-bl {
+  left: 0;
+  bottom: 0;
+  cursor: sw-resize;
+  transform: translate(-50%, 50%);
+}
+
+/*
+    Assigned to the bottom right handle in a draw skeleton
+*/
+.jtk-draw-handle-br {
+  bottom: 0;
+  right: 0;
+  cursor: se-resize;
+  transform: translate(50%, 50%);
+}
+
+/*
+    Assigned to the center handle in a draw skeleton (the handle by which the element may be dragged). This is
+    not visible by default; enable if you need it.
+*/
+.jtk-draw-drag {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background-color: var(--jtk-draw-handle-background);
+  cursor: move;
+}
+
+/*
+    This class is added to the document body on drag resize start and removed at the end of resizing. Its purpose
+    is to switch off text selection on all elements while the user is resizing an element.
+*/
+.jtk-drag-select-defeat * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/**
+* Assigned to all border drag handles.
+ */
+.jtk-draw-border {
+  pointer-events: all;
+  position: absolute;
+  background-color: var(--jtk-draw-handle-background);
+  opacity: 0;
+}
+.jtk-draw-border.jtk-draw-skeleton-borders-visible {
+  opacity: 100%;
+}
+
+/**
+* Assigned to the left edge border drag handle
+ */
+.jtk-draw-border-l {
+  width: var(--jtk-draw-border-size);
+  height: 100%;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, 0);
+  cursor: w-resize;
+}
+
+/**
+* Assigned to the right edge border drag handle
+ */
+.jtk-draw-border-r {
+  width: var(--jtk-draw-border-size);
+  height: 100%;
+  transform: translate(50%, 0);
+  cursor: e-resize;
+  right: 0;
+  top: 0;
+}
+
+/**
+* Assigned to the top edge border drag handle
+ */
+.jtk-draw-border-t {
+  width: 100%;
+  height: var(--jtk-draw-border-size);
+  left: 0;
+  top: 0;
+  transform: translate(0, -50%);
+  cursor: n-resize;
+}
+
+/**
+* Assigned to the bottom edge border drag handle
+ */
+.jtk-draw-border-b {
+  width: 100%;
+  height: var(--jtk-draw-border-size);
+  transform: translate(0, 50%);
+  cursor: s-resize;
+  left: 0;
+  bottom: 0;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     SNAPLINES PLUGIN                                                               */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+:root {
+  --jtk-color-snapline:yellowgreen;
+  --jtk-color-snapline-exact:red;
+  --jtk-snapline-size:2px;
+  --jtk-color-snapline-active:yellowgreen;
+}
+
+.jtk-snapline {
+  position: absolute;
+  z-index: 1000;
+  background-color: var(--jtk-color-snapline);
+}
+
+.jtk-snapline-exact {
+  background: var(--jtk-color-snapline-exact);
+}
+
+.jtk-snapline-vertical {
+  top: 0;
+  bottom: 0;
+  width: var(--jtk-snapline-size);
+  transform: translateX(-50%);
+}
+
+.jtk-snapline-horizontal {
+  left: 0;
+  right: 0;
+  height: var(--jtk-snapline-size);
+  transform: translateY(-50%);
+}
+
+.jtk-snapline-active {
+  outline: 1px var(--jtk-color-snapline-active);
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                           GENERATED GRID BACKGROUND PLUGIN                                                         */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+:root {
+  --jtk-grid-lines-color:lightgray;
+}
+
+/**
+    Assigned to the `rect` element that draws the generated grid's border, if requested.
+ */
+.jtk-background-border {
+  stroke: black;
+  stroke-width: 5;
+}
+
+/**
+    Assigned to both the major grid lines and the minor grid lines.
+ */
+.jtk-background-grid {
+  fill: none;
+  stroke: var(--jtk-grid-lines-color);
+}
+
+/**
+    Assigned to the lines marking grid tick marks (when using GridTypes.lines)
+ */
+.jtk-background-grid-minor {
+  fill: none;
+  stroke: var(--jtk-grid-lines-color);
+  stroke-width: 0.5;
+}
+
+/**
+    Assigned to the major grid lines (when using GridTypes.lines)
+ */
+.jtk-background-grid-major {
+  fill: none;
+  stroke: var(--jtk-grid-lines-color);
+  stroke-width: 1.5;
+}
+
+/**
+    Assigned to the dots marking grid positions (when using GridTypes.dotted)
+ */
+.jtk-background-grid-dotted-major {
+  fill: var(--jtk-grid-lines-color);
+  stroke: none;
+}
+
+/**
+    Assigned to the dots marking grid tick marks (when using GridTypes.dotted)
+ */
+.jtk-background-grid-dotted-minor {
+  fill: var(--jtk-grid-lines-color);
+  stroke: none;
+}
+
+/** -------------------------------------- */
+/*     tiled background plugin ----------- */
+/* --------------------------------------- */
+/*
+Assigned to tile images in a tiled background
+*/
+.jtk-surface-tile {
+  border: none;
+  outline: none;
+  margin: 0;
+  -webkit-transition: opacity 0.3s ease 0.15s;
+  -moz-transition: opacity 0.3s ease 0.15s;
+  -o-transition: opacity 0.3s ease 0.15s;
+  -ms-transition: opacity 0.3s ease 0.15s;
+  transition: opacity 0.3s ease 0.15s;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     SVG/PNG/JPG Export                                                             */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+.jtk-export-underlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  opacity: 0.9;
+  background-color: darkgray;
+}
+
+.jtk-export-overlay {
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 80%;
+  position: absolute;
+  width: 80%;
+  max-height: 65vh;
+  top: 1rem;
+  left: 50%;
+  margin-left: -40%;
+  background-color: white;
+  padding: 1rem;
+  border-radius: 5px;
+  box-shadow: 0 0 10px #847a6a;
+}
+
+.jtk-export-overlay > svg {
+  max-width: 100%;
+}
+
+.jtk-export-cancel {
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  cursor: pointer;
+}
+
+.jtk-export-cancel:after {
+  content: "✖";
+}
+
+.jtk-export-cancel:hover {
+  color: orangered;
+}
+
+.jtk-export-download-tools {
+  display: flex;
+  align-items: center;
+}
+
+.jtk-export-download-tools * {
+  margin: 0.25rem;
+  padding: 0.25rem;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     SHAPE LIBRARY PALETTE                                                          */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+.jtk-shape-library-palette-shape {
+  display: flex;
+  flex-direction: column;
+  width: 3rem;
+  margin: 0.25rem;
+  cursor: move;
+}
+
+/**
+    Assigned to shapes drawn by a shape library palette. We set a default fill of none, a default
+    stroke of black, and we set overflow:visible, to allow for
+    variable stroke-width. We do not set stroke-width in here, as it is something you want
+    to do programmatically: when you export SVG the stroke width needs to be explicitly provided; it
+    cannot be derived from CSS.
+ */
+.jtk-shape-library-palette-shape svg {
+  overflow: visible;
+  fill: none;
+  stroke: black;
+}
+
+.jtk-shape-library-palette-label {
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  width: 100%;
+  text-overflow: ellipsis;
+  margin-top: 3px;
+}
+
+.jtk-shape-library-palette-filter {
+  width: 90%;
+  padding: 3px;
+  margin: 0 0 1rem 0;
+}
+
+.jtk-shape-library-palette-set {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 1rem 0;
+}
+
+.jtk-shape-library-palette-set-title {
+  margin: 0.5rem 0;
+  background-color: #DDD;
+  padding: 0.25rem;
+  width: 90%;
+}
+
+/**
+    Default styles for the lasso used by the shape library palette when in
+    'tap' mode and users can draw new vertices on the canvas.  These two rules
+    override the default lasso styles declared above.
+ */
+.jtk-shape-library-palette-lasso {
+  background-color: transparent;
+  border: none;
+}
+
+/**
+    Defaults for SVG elements being drawn by a vertex drawing plugin used by a shape
+    library palette.
+ */
+.jtk-shape-library-palette-lasso > svg {
+  fill: #FFFFFF;
+  stroke: #000000;
+  stroke-width: 2;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     EDGE PATH EDITORS                                                              */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+/* ----------------------------------- Styles for connector paths when editing -------------------------------------- */
+:root {
+  --jtk-edge-handle-bg:#f7f6f6;
+  --jtk-edge-handle-size:20px;
+  --jtk-edge-handle-font-size:13px;
+  --jtk-edge-handle-fg:#000000;
+  --jtk-edge-delete-handle-bg:orangered;
+  --jtk-edge-delete-handle-fg:white;
+  --jtk-edge-handle-shadow:0 0 5px;
+  --jtk-edge-handle-hover-bg:#FFFFFF;
+  --jtk-edge-move-icon:url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAxNy4xLjAsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+DQo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4Ig0KCSB2aWV3Qm94PSIwIDAgOTYgOTYiIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDk2IDk2IiB4bWw6c3BhY2U9InByZXNlcnZlIj4NCjxnPg0KCTxwYXRoIGQ9Ik03Myw0OC40bC0xMC40LTkuNnY0LjhINTIuNFYzMy40aDQuOEw0Ny42LDIzbC04LjksMTAuNGg0Ljh2MTAuMkgzMy40di00LjhMMjMsNDguNGwxMC40LDguOXYtNC44aDEwLjJ2MTAuMmgtNC44TDQ3LjYsNzMNCgkJbDkuNi0xMC40aC00LjhWNTIuNGgxMC4ydjQuOEw3Myw0OC40eiIvPg0KPC9nPg0KPC9zdmc+DQo=);
+  --jtk-edge-handle-z-index:10;
+  --jtk-edge-split-icon:url(data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDAwMDAwIiB2ZXJzaW9uPSIxLjEiIGlkPSJDYXBhXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIA0KCSB2aWV3Qm94PSIwIDAgMzgwLjYyMSAzODAuNjIiDQoJIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPGc+DQoJPGc+DQoJCTxwYXRoIGQ9Ik0zODAuNjIxLDEwNi45NTVsLTkuNzE2LTAuNjA3YzAsMC03Ny4wNjgsMjQuNDE3LTEzNC4xOTMsNDIuODMyYy00LjI4NSwxMi43OTItOC4xODYsMjQuMzQ3LTExLjMwMywzMy40MzINCgkJCUwzODAuNjIxLDEwNi45NTV6Ii8+DQoJCTxwYXRoIGQ9Ik0xNzYuNjA0LDE2OS4wODljLTQ3LjgzLDE1LjI0NS05NS4zNS01LjgzOC05OC43NDItNy4zOTJjLTE0LjE1OS04Ljg2My0zMy41MTktOS4zNjUtNTAuMTQyLTAuNTI1DQoJCQljLTExLjUzNyw2LjExOS0yMC4zLDE1Ljg2OS0yNC43MTQsMjcuNDNjLTQuNTMxLDExLjg5OS0zLjkyNCwyNC4zLDEuNzEsMzQuODkxYzEuODE2LDMuNDIyLDQuMTEsNi41NTEsNi44MjUsOS4zMTgNCgkJCWMxNC4xNDcsMTQuMzYzLDM3Ljg4LDE3LjA0OSw1Ny42OTcsNi41MTZjMC4wNy0wLjAzNCwwLjE0LTAuMDkzLDAuMjI4LTAuMTRjLTAuMDk5LDAuMTg3LTAuMTQ2LDAuMjgtMC4xNDYsMC4yOGwxMjMuMjQ2LTYwLjIwNw0KCQkJbDAuMDcsMC4wMjlsLTQuNjcxLTE0LjIxN0MxODEuNjI1LDE2Ny4xOTcsMTc3LjUzOCwxNjguNjM0LDE3Ni42MDQsMTY5LjA4OXogTTYyLjUxOSwyMjYuNjY5DQoJCQljLTE0LjI1Miw3LjU5LTMxLjAzMiw1Ljk3OS00MC43NjUtMy45MjRjLTEuNzMzLTEuNzYzLTMuMjE3LTMuNzcxLTQuMzczLTUuOTc5Yy0zLjY3Mi02Ljg5LTQuMDA1LTE1LjA4Ny0wLjk2OS0yMy4wNzQNCgkJCWMzLjE3LTguMzIsOS41NjMtMTUuMzczLDE4LjAyOS0xOS44NjljMTQuMjctNy41NzMsMzEuMDIxLTUuOTY3LDQwLjc1MywzLjkxN2MxLjc0NiwxLjc3NSwzLjIxNywzLjc4NCw0LjM4NSw1Ljk3OQ0KCQkJYzMuNjYxLDYuOTAxLDQuMDExLDE1LjA4NiwwLjk4MSwyMy4wNzRDNzcuMzk1LDIxNS4xMDgsNzAuOTg0LDIyMi4xNjIsNjIuNTE5LDIyNi42Njl6Ii8+DQoJCTxwYXRoIGQ9Ik0yMTUuNDI0LDM1My4zNDJjOS41NC0xNi44MDMsOS4zNDItMzYuNjMxLDAuMjU3LTUxLjEzNGMtMi4xNDgtNS4yMi0yMC4yNDItNTEuNTc3LTQuMDUyLTk3LjkxMw0KCQkJYzMuNjA4LTcuMDA2LDY1LjE4Mi0xOTQuMzAxLDY1LjE4Mi0xOTQuMzAxbC0wLjc0OC05LjIzbC04Mi4yNjUsMTYyLjY2OGw4LjA4MSwyNC42MzNsLTYyLjA0NiwxMTkuMzQNCgkJCWMtMC40NjcsMC43Ni0wLjk2OSwxLjQ5NC0xLjQwNywyLjI1NGMtMTEuMjA0LDE5Ljc0Ni05LjA0NCw0My42ODQsNS4yNjEsNTguMjFsMCwwYzIuNTkyLDIuNjQsNS41NDcsNC45MDUsOC43NjQsNi43MjYNCgkJCWMxMC40MzksNS45MzMsMjIuOCw2Ljg3OSwzNC44MzMsMi42ODdDMTk4Ljk4OSwzNzMuMjE3LDIwOC45NzksMzY0LjcxNiwyMTUuNDI0LDM1My4zNDJ6IE0yMDQuNzYzLDE3MS4yMTQNCgkJCWMtMi45MzEtMi45NzgtMi44ODQtNy43NDgsMC4wODItMTAuNjljMi45NzgtMi45MjUsNy43NjUtMi44OSwxMC42OTYsMC4wODdjMi45MzEsMi45NzgsMi44OTYsNy43Ni0wLjA4MiwxMC42OQ0KCQkJQzIxMi40ODIsMTc0LjIyNywyMDcuNjk0LDE3NC4xOTIsMjA0Ljc2MywxNzEuMjE0eiBNMTgyLjU4MywzNjMuNzU4Yy04LjA2OSwyLjgwMy0xNi4yNDksMi4yNDItMjMuMDQ1LTEuNjExDQoJCQljLTIuMDU1LTEuMTgtMy45NTMtMi42MzktNS42MTYtNC4zMmMtOS44MzMtOS45OTYtMTEuMDc2LTI2Ljg4MS0zLjAxMy00MS4wOTJjNC43MzQtOC4zMjYsMTEuOTU3LTE0LjUzOCwyMC4zNzYtMTcuNDY5DQoJCQljOC4wNTgtMi44MTQsMTYuMjM3LTIuMjU0LDIzLjAyNywxLjYyM2MyLjA2NywxLjE4LDMuOTcxLDIuNjE1LDUuNjM0LDQuMzA5YzkuODI3LDkuOTg0LDExLjA3NiwyNi44ODEsMy4wMTMsNDEuMDkyDQoJCQlDMTk4LjIxMiwzNTQuNjE1LDE5MC45NzgsMzYwLjgxNSwxODIuNTgzLDM2My43NTh6Ii8+DQoJPC9nPg0KPC9nPg0KPC9zdmc+);
+  --jtk-edge-delete-icon:url(data:image/svg+xml;base64,PHN2ZyB4bWxuczpzdmc9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTI1NiAxNzkyIDE3OTIiIHZlcnNpb249IjEuMSI+CiAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwxOTcuNDIzNzMsMTI1NS4wNTA4KSI+CiAgICAgICAgPHBhdGggc3Ryb2tlPSJjdXJyZW50Q29sb3IiIGQ9Ik0gNTEyLDgwMCBWIDIyNCBxIDAsLTE0IC05LC0yMyAtOSwtOSAtMjMsLTkgaCAtNjQgcSAtMTQsMCAtMjMsOSAtOSw5IC05LDIzIHYgNTc2IHEgMCwxNCA5LDIzIDksOSAyMyw5IGggNjQgcSAxNCwwIDIzLC05IDksLTkgOSwtMjMgeiBtIDI1NiwwIFYgMjI0IHEgMCwtMTQgLTksLTIzIC05LC05IC0yMywtOSBoIC02NCBxIC0xNCwwIC0yMyw5IC05LDkgLTksMjMgdiA1NzYgcSAwLDE0IDksMjMgOSw5IDIzLDkgaCA2NCBxIDE0LDAgMjMsLTkgOSwtOSA5LC0yMyB6IG0gMjU2LDAgViAyMjQgcSAwLC0xNCAtOSwtMjMgLTksLTkgLTIzLC05IGggLTY0IHEgLTE0LDAgLTIzLDkgLTksOSAtOSwyMyB2IDU3NiBxIDAsMTQgOSwyMyA5LDkgMjMsOSBoIDY0IHEgMTQsMCAyMywtOSA5LC05IDksLTIzIHogTSAxMTUyLDc2IHYgOTQ4IEggMjU2IFYgNzYgUSAyNTYsNTQgMjYzLDM1LjUgMjcwLDE3IDI3Ny41LDguNSAyODUsMCAyODgsMCBoIDgzMiBxIDMsMCAxMC41LDguNSA3LjUsOC41IDE0LjUsMjcgNywxOC41IDcsNDAuNSB6IE0gNDgwLDExNTIgaCA0NDggbCAtNDgsMTE3IHEgLTcsOSAtMTcsMTEgSCA1NDYgcSAtMTAsLTIgLTE3LC0xMSB6IG0gOTI4LC0zMiB2IC02NCBxIDAsLTE0IC05LC0yMyAtOSwtOSAtMjMsLTkgaCAtOTYgViA3NiBxIDAsLTgzIC00NywtMTQzLjUgLTQ3LC02MC41IC0xMTMsLTYwLjUgSCAyODggcSAtNjYsMCAtMTEzLDU4LjUgUSAxMjgsLTExIDEyOCw3MiB2IDk1MiBIIDMyIHEgLTE0LDAgLTIzLDkgLTksOSAtOSwyMyB2IDY0IHEgMCwxNCA5LDIzIDksOSAyMyw5IGggMzA5IGwgNzAsMTY3IHEgMTUsMzcgNTQsNjMgMzksMjYgNzksMjYgaCAzMjAgcSA0MCwwIDc5LC0yNiAzOSwtMjYgNTQsLTYzIGwgNzAsLTE2NyBoIDMwOSBxIDE0LDAgMjMsLTkgOSwtOSA5LC0yMyB6Ii8+CiAgICA8L2c+Cjwvc3ZnPgo=);
+}
+
+/*
+    `jtk-connection-edit` is a class set on an edge that is being edited. As of 6.2.0 we don't set a default for this.
+    Note that the class is set on the parent SVG element, not the path element.
+*/
+/* --------------------------------- Common handle styles for edge editors ------------------------------------------ */
+.jtk-edge-handle {
+  position: absolute;
+  background-color: var(--jtk-edge-handle-bg);
+  border-radius: 50%;
+  width: var(--jtk-edge-handle-size);
+  height: var(--jtk-edge-handle-size);
+  line-height: var(--jtk-edge-handle-size);
+  text-align: center;
+  font-size: var(--jtk-edge-handle-font-size);
+  z-index: var(--jtk-edge-handle-z-index);
+  color: var(--jtk-edge-handle-fg);
+  box-shadow: var(--jtk-edge-handle-shadow);
+  background-size: 75%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.jtk-edge-guideline {
+  position: absolute;
+  fill: none;
+  stroke: green;
+  stroke-dasharray: 2;
+}
+
+/* ----------------------------------------- Orthogonal edge editor --------------------------------------------------*/
+.jtk-orthogonal-handle {
+  cursor: move;
+}
+
+.jtk-orthogonal-segment-drag {
+  cursor: move;
+  cursor: grab;
+}
+
+.jtk-orthogonal-segment-drag-ns:before {
+  content: "↕";
+}
+
+.jtk-orthogonal-segment-drag-ew:before {
+  content: "↔";
+}
+
+.jtk-orthogonal-segment-drag:hover {
+  background-color: var(--jtk-edge-handle-hover-bg);
+}
+
+/* --------------------------    Cubic/Quadratic Bezier edge editor ------------------------------------------------- */
+/*#
+    Identifies a handle used to drag a control point. From 7.0.0 there are no specific styles for this - see .jtk-edge-handle.
+*/
+/**
+    Common class applied to all control points
+ */
+/*
+    The drag handle corresponding to the first control point. For StateMachine connectors only this handle is shown.
+ */
+.jtk-bezier-handle-control-point-1:before {
+  content: "1";
+}
+
+/*
+    The drag handle corresponding to the second control point. For StateMachine connectors only this handle is shown.
+ */
+.jtk-bezier-handle-control-point-2:before {
+  content: "2";
+}
+
+.jtk-bezier-handle-control-point-3:before {
+  content: "3";
+}
+
+.jtk-bezier-handle-control-point-4:before {
+  content: "4";
+}
+
+.jtk-bezier-handle-secondary {
+  cursor: default;
+  background-color: lightgreen;
+}
+
+.jtk-bezier-handle-secondary-source {
+  background-color: lavenderblush;
+}
+
+/**
+Added to the guidelines by the bezier editor. No specific styles here. See .jtk-edge-guideline
+ */
+/* ---------------------------------------- Straight connector editor ----------------------------------------------- */
+.jtk-straight-segment-drag {
+  background: var(--jtk-edge-handle-bg) var(--jtk-edge-move-icon);
+}
+
+.jtk-straight-segment-split {
+  width: 15px;
+  height: 15px;
+  background-color: var(--jtk-edge-handle-bg);
+  background-image: var(--jtk-edge-split-icon);
+  cursor: pointer;
+}
+
+.jtk-straight-segment-delete {
+  width: 15px;
+  height: 15px;
+  background-color: var(--jtk-edge-delete-handle-bg);
+  background-image: var(--jtk-edge-delete-icon);
+  cursor: pointer;
+}
+
+/**
+    No specific styles for this - see .jtk-edge-guideline
+ */
+/* ----------------------------------  Edge editor anchor placeholders ---------------------------------------------- */
+/*
+    Added to the element placed at the location of an anchor for a connection that is being edited. This applies
+    to both dynamic and continuous anchors. Fixed anchors cannot be relocated.
+*/
+.jtk-anchor-placeholder {
+  width: 20px;
+  height: 20px;
+  cursor: move;
+  cursor: grab;
+  border-radius: 50%;
+  background-color: #f7f6f6;
+  box-shadow: 0 0 4px;
+}
+
+/*
+    Added to the elements drawn to show where a certain anchor may be relocated to (for dynamic anchors)
+*/
+.jtk-anchor-candidate {
+  background-color: mediumseagreen;
+  width: 20px;
+  height: 20px;
+}
+
+/*
+    `jtk-anchor-face` is an attribute written onto an element (source or target) when the connection that is being edited
+    has `Continuous` anchors, and the user is dragging an anchor point to relocate it. The value of the attribute is the
+    candidate face on the element.
+ */
+[jtk-anchor-face=left] {
+  border-left: 4px solid gold !important;
+}
+
+[jtk-anchor-face=top] {
+  border-top: 4px solid gold !important;
+}
+
+[jtk-anchor-face=right] {
+  border-right: 4px solid gold !important;
+}
+
+[jtk-anchor-face=bottom] {
+  border-bottom: 4px solid gold !important;
+}
+
+/* --------------------------- Edge delete button ------------------------------------------------------------------- */
+.jtk-edge-delete {
+  width: 1rem;
+  height: 1rem;
+  color: var(--jtk-edge-delete-handle-bg);
+  background-color: var(--jtk-edge-delete-handle-fg);
+  border-radius: 50%;
+  font-size: 11px;
+  cursor: pointer;
+  visibility: visible !important;
+  z-index: 10;
+  line-height: 1rem;
+  text-align: center;
+}
+.jtk-edge-delete:before {
+  content: "✖";
+}
+.jtk-edge-delete:hover {
+  color: var(--jtk-edge-delete-handle-fg);
+  background-color: var(--jtk-edge-delete-handle-bg);
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     DIALOGS                                                                        */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+:root {
+  --jtk-color-dialog-underlay:#CCC;
+  --jtk-color-dialog-overlay-bg:white;
+}
+
+/*
+    This is the element that acts as the dialog underlay - the modal "mask". Note the high z-index default
+    set here (and note also the overlay style below has a z-index with a value higher by one).
+*/
+.jtk-dialog-underlay {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  position: fixed;
+  z-index: 100000;
+  opacity: 0.8;
+  background-color: var(--jtk-color-dialog-underlay);
+  display: none;
+}
+
+/*
+    This is the element that acts as the parent for dialog content.
+*/
+.jtk-dialog-overlay {
+  position: fixed;
+  z-index: 100001;
+  display: none;
+  background-color: var(--jtk-color-dialog-overlay-bg);
+  padding: 9px;
+  box-shadow: 0 0 5px grey;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.jtk-dialog-overlay-x {
+  max-height: 0;
+  transition: max-height 0.5s ease-in;
+  -moz-transition: max-height 0.5s ease-in;
+  -ms-transition: max-height 0.5s ease-in;
+  -o-transition: max-height 0.5s ease-in;
+  -webkit-transition: max-height 0.5s ease-in;
+}
+
+.jtk-dialog-overlay-y {
+  max-width: 0;
+  transition: max-width 0.5s ease-in;
+  -moz-transition: max-width 0.5s ease-in;
+  -ms-transition: max-width 0.5s ease-in;
+  -o-transition: max-width 0.5s ease-in;
+  -webkit-transition: max-width 0.5s ease-in;
+}
+
+.jtk-dialog-overlay-top {
+  top: 20px;
+}
+
+.jtk-dialog-overlay-bottom {
+  bottom: 20px;
+}
+
+.jtk-dialog-overlay-left {
+  left: 20px;
+}
+
+.jtk-dialog-overlay-right {
+  right: 20px;
+}
+
+.jtk-dialog-overlay-x.jtk-dialog-overlay-visible {
+  max-height: 1000px;
+}
+
+.jtk-dialog-overlay-y.jtk-dialog-overlay-visible {
+  max-width: 1000px;
+}
+
+/*
+    The element containing buttons in a dialog.
+*/
+.jtk-dialog-buttons {
+  text-align: right;
+  margin-top: 7px;
+  /*
+      An individual button in a dialog.
+  */
+}
+.jtk-dialog-buttons .jtk-dialog-button {
+  cursor: pointer;
+  margin-right: 5px;
+  min-width: 56px;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 4px;
+  outline: none;
+  /*
+      Hover style for an individual button in a dialog.
+  */
+}
+.jtk-dialog-buttons .jtk-dialog-button:hover {
+  color: white;
+  background-color: #5184a0;
+  border-color: white;
+}
+
+/*
+    The titlebar of a dialog.
+*/
+.jtk-dialog-title {
+  text-align: left;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.jtk-dialog-content {
+  font-size: 12px;
+  text-align: left;
+  min-width: 250px;
+  margin: 0 14px;
+}
+.jtk-dialog-content ul {
+  width: 100%;
+  padding-left: 0;
+}
+.jtk-dialog-content label {
+  cursor: pointer;
+  font-weight: inherit;
+}
+
+.jtk-dialog-overlay input, .jtk-dialog-overlay textarea {
+  background-color: #FFF;
+  border: 1px solid #CCC;
+  color: #333;
+  font-size: 14px;
+  font-style: normal;
+  outline: none;
+  padding: 6px 4px;
+  margin-right: 6px;
+}
+
+.jtk-dialog-overlay input:focus, .jtk-dialog-overlay textarea:focus {
+  background-color: #f1f5fb;
+  border: 1px solid #5184a0;
+  color: #333;
+  font-size: 14px;
+  font-style: normal;
+  outline: none;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     CONTROLS / EXPORT CONTROLS                                                     */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+:root {
+  --jtk-controls-text-color:#5184a0;
+  --jtk-controls-background-color:#FFFFFF;
+  --jtk-controls-hover-background-color: #f67545;
+  --jtk-controls-active-background-color:#1d9ea0;
+  --jtk-controls-undo-redo-disabled:#e0e0e0;
+  --jtk-controls-button-border:1px solid !important;
+  --jtk-controls-selected-mode-background-color: var(--jtk-controls-hover-background-color);
+  --jtk-controls-selected-mode-color: var(--jtk-controls-background-color);
+  --jtk-controls-font-size:24px;
+  --jtk-controls-border-radius:3px;
+  --jtk-controls-button-margin:4px;
+}
+
+.jtk-controls {
+  color: var(--jtk-controls-text-color);
+  display: flex;
+  font-size: var(--jtk-controls-font-size);
+  align-items: center;
+}
+
+.jtk-controls i {
+  background-color: var(--jtk-controls-background-color);
+  border-radius: var(--jtk-controls-border-radius);
+  cursor: pointer;
+  margin-right: var(--jtk-controls-button-margin);
+  border: var(--jtk-controls-button-border);
+  font-style: normal;
+  width: var(--jtk-controls-font-size);
+  height: var(--jtk-controls-font-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jtk-controls[data-jtk-orientation=column] {
+  flex-direction: column;
+}
+
+.jtk-controls[data-jtk-orientation=column] i {
+  margin-right: unset;
+  margin-bottom: var(--jtk-controls-button-margin);
+}
+
+.jtk-controls i.jtk-selected-mode {
+  background-color: var(--jtk-controls-selected-mode-background-color);
+  color: var(--jtk-controls-selected-mode-color);
+  border-color: var(--jtk-controls-selected-mode-background-color);
+}
+
+.jtk-controls i:not(.jtk-selected-mode):hover {
+  background-color: var(--jtk-controls-hover-background-color);
+  color: var(--jtk-controls-background-color);
+  border: var(--jtk-controls-button-border);
+  border-color: var(--jtk-controls-hover-background-color);
+}
+
+.jtk-controls i:not(.jtk-selected-mode):active {
+  color: var(--jtk-controls-background-color);
+  background-color: var(--jtk-controls-active-background-color);
+  border: var(--jtk-controls-button-border);
+}
+
+.jtk-controls[can-undo=false] [data-undo], .jtk-controls[can-redo=false] [data-redo] {
+  background-color: var(--jtk-controls-undo-redo-disabled) !important;
+  color: var(--jtk-controls-background-color) !important;
+  border: var(--jtk-controls-button-border);
+  border-color: var(--jtk-controls-undo-redo-disabled) !important;
+  cursor: default;
+}
+
+.jtk-controls .jtk-add-vertex:after {
+  content: "+";
+  margin-bottom: 0.2rem;
+}
+
+.jtk-controls i svg {
+  width: 80%;
+  stroke: currentColor;
+}
+
+.jtk-controls .jtk-drawing-mode:after {
+  content: "✎";
+}
+
+.jtk-controls .jtk-undo:after {
+  content: "↺";
+  margin-bottom: 0.2rem;
+}
+
+.jtk-controls .jtk-redo:after {
+  content: "↻";
+  margin-bottom: 0.2rem;
+}
+
+.jtk-controls .jtk-clear-dataset:after {
+  content: "×";
+  margin-bottom: 0.2rem;
+}
+
+/* ---export controls -- */
+.jtk-export-controls {
+  font-size: 11px;
+}
+
+.jtk-export-controls a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ################################################################################################################## */
+/*                                                                                                                    */
+/*                                     EDGE TYPE PICKER                                                               */
+/*                                                                                                                    */
+/* ################################################################################################################## */
+.jtk-edge-type-picker {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.jtk-edge-type-picker > div {
+  margin: 5px 0;
+  height: 1.5rem;
+  width: 100%;
+  position: relative;
+}
+
+.jtk-edge-type-picker > div > div {
+  top: 5px;
+  bottom: 5px;
+  position: absolute;
+}
+
+.jtk-edge-type-picker > svg {
+  z-index: 1;
+}
+
+.jtk-edge-type-picker-selected {
+  background-color: white;
+}
+
+.jtk-inspector-active .jtk-inspector-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-size: 16px;
+  cursor: pointer;
+}
+.jtk-inspector-active .jtk-inspector-close:after {
+  content: "✖";
+}

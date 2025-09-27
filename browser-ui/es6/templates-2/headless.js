@@ -1,0 +1,1 @@
+import{FakeElement as e,Fakement as r,FakeTextNode as t,FakeComment as n}from"./fake-dom.js";import{Recado as o}from"./core.js";class m extends o{_getDefaultTemplateResolver(){return null}ce(r){return new e(r)}cf(){return new r}ctn(e){return new t(e)}cc(e){return new n(e)}removeElement(e){}removeTextNode(e){}}export{m as HeadlessRecado};

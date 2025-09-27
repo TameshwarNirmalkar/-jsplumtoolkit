@@ -1,0 +1,1 @@
+const o="perpendicular";const t="orthogonal";const n="opposite";const c="Orthogonal";const s="Smooth";const p=30;export{c as CONNECTOR_TYPE_ORTHOGONAL,s as CONNECTOR_TYPE_SMOOTH,p as DEFAULT_ORTHOGONAL_STUB,n as ORIENTATION_OPPOSITE,t as ORIENTATION_ORTHOGONAL,o as ORIENTATION_PERPENDICULAR};

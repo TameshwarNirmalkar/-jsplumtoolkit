@@ -1,0 +1,209 @@
+/* ---------------------------------------------------------------------------------------------------- */
+/* --- page structure --------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------------------------------- */
+
+.jtk-demo-main {
+    display:flex;
+    height:100vh;
+}
+
+.jtk-demo-inner {
+    display:flex;
+}
+
+.jtk-demo-main .description {
+    font-size: 13px;
+    padding: 13px;
+}
+
+.jtk-demo-main .description ul {
+    margin: 0;
+    padding: 0 0 0 20px;
+}
+
+.jtk-demo-main .description li {
+    list-style-type: disc !important;
+    margin:3px 0;
+}
+
+.jtk-demo-canvas {
+    background-color:white;
+    display: flex;
+    flex-grow:1;
+    position:relative;
+    overflow:hidden !important;
+}
+
+.jtk-demo-rhs {
+    display:flex;
+    flex-direction: column;
+    margin:0;
+    border-left:1px solid #ccc;
+    flex: 0 0 250px;
+    padding:20px 5px 0 5px;
+}
+
+.canvas-wide {
+    margin-left:0;
+}
+
+.miniview {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    z-index: 100;
+}
+
+
+
+.controls {
+    top: 25px;
+    color: #FFF;
+    margin-right: 10px;
+    position: absolute;
+    left: 25px;
+    z-index: 1;
+    display:flex;
+    font-size:14px;
+}
+
+
+/* ------------------------ node palette -------------------- */
+
+.node-palette {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.jtk-demo-sidebar {
+    margin:0;
+    padding:10px 0;
+    display:flex;
+    flex-direction:column;
+    align-items: center;
+
+}
+
+.sidebar-item {
+    background-color: #f7f7f7;
+    color: #585858;
+    cursor: move;
+    padding: 8px;
+    width: 128px;
+    text-align: center;
+    margin: 10px;
+    outline:none;
+}
+
+
+.sidebar-item.katavorio-clone-drag {
+    margin:0;
+    border:1px solid white;
+}
+
+.sidebar-item:hover {
+    background-color: #5184a0;
+    color:white;
+}
+/* ---------------------------------------------------------------------------------------------------- */
+/* --- jsPlumb setup ---------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------------------------------- */
+
+.jtk-connector {
+    z-index:9;
+}
+
+.jtk-connector:hover, .jtk-connector.jtk-hover {
+    z-index:10;
+}
+
+.jtk-endpoint {
+    z-index:12;
+    opacity:0.8;
+    cursor:pointer;
+}
+
+.jtk-overlay {
+    background-color: white;
+    color: #434343;
+    font-weight: 400;
+    padding: 4px;
+    z-index:10;
+
+}
+
+.jtk-overlay.jtk-hover {
+    color: #434343;
+}
+
+path {
+    cursor:pointer;
+}
+
+
+
+.edit:hover {
+    color: #ff8000;
+}
+
+.selected-mode {
+    color:#E4F013;
+}
+
+.connect {
+    width:10px;
+    height:10px;
+    background-color:#f76258;
+    position:absolute;
+    bottom: 13px;
+    right: 5px;
+}
+
+
+/* icons */
+
+.jtk-node .add, .jtk-node .delete, .jtk-node .node-edit {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 10px;
+    padding-bottom: 2px;
+}
+
+.jtk-node .add:hover, .jtk-node .delete:hover, .jtk-node .node-edit, .jtk-node .add.constant, .jtk-node .delete.constant {
+    color:white;
+}
+
+.jtk-node .add {
+    right:3px;
+}
+
+.jtk-node .add:after {
+    content:"+";
+}
+
+.jtk-node .add:hover, .jtk-node .add.constant {
+    background-color: #4ea758;
+}
+
+.jtk-node .delete {
+    left:3px;
+}
+
+.jtk-node .delete:after {
+    content:"x";
+}
+
+.jtk-node .delete:hover, .jtk-node .delete.constant {
+    background-color:#d83f3f;
+}
+
+.jtk-node .node-edit:after {
+    content:"✎";
+}
+

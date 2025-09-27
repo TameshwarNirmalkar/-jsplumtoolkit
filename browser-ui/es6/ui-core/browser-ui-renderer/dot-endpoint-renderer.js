@@ -1,0 +1,1 @@
+import{registerEndpointRenderer as o}from"./browser-jsplumb-instance.js";import{_node as r,_attr as t}from"./svg-util.js";import{DotEndpoint as e}from"../core/endpoint/dot-endpoint.js";const s="circle";const c=()=>{o(e.type,{makeNode:(o,t)=>r(s,{cx:o.w/2,cy:o.h/2,r:o.radius}),updateNode:(o,r)=>{t(r,{cx:""+o.w/2,cy:""+o.h/2,r:""+o.radius})}})};export{c as register};

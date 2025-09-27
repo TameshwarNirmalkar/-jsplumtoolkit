@@ -1,0 +1,1 @@
+import{BaseSurfaceLayoutAdapter as r}from"./base-surface-layout-adapter.js";class e extends r{constructor(r){super(r);this.surface=r}filter(r){return r.group==null}getElements(){let r=this.surface.getNodes();Array.prototype.push.apply(r,this.surface.getGroups());r=r.filter(((r,e,t)=>r.group==null));return r}}export{e as CanvasLayoutAdapter};

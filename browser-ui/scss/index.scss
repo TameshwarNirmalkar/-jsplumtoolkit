@@ -1,0 +1,22 @@
+/**
+  Index file for JsPlumb CSS generation.
+ */
+
+@use './core';
+
+@use './plugins/lasso-plugin';
+@use './plugins/pan-buttons-plugin';
+@use './plugins/miniview-plugin';
+@use './plugins/drawing-tools-plugin';
+@use './plugins/snaplines-plugin';
+@use './plugins/generated-grid-background-plugin';
+@use './plugins/tiled-background-plugin';
+
+@use './svg-export';
+@use './shape-library-palette';
+@use './edge-path-editors';
+@use './dialogs';
+
+@use './components/controls-component';
+@use './components/edge-type-picker';
+@use './components/inspector';

@@ -1,0 +1,1 @@
+import{BrowserUITestSupport as t}from"./test-support.js";export{BrowserUITestSupport}from"./test-support.js";function r(r,o,e){return new t(r,o,e)}function o(r){return new t(r,QUnit.ok,QUnit.equal)}export{r as createTestSupportInstance,o as createTestSupportInstanceQUnit};

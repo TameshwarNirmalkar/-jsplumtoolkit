@@ -1,0 +1,1 @@
+let t=function(t){t["simple"]="simple";t["tiled"]="tiled";t["grid"]="grid";return t}({});let i=function(t){t["logarithmic"]="logarithmic";t["absolute"]="absolute";return t}({});export{t as BackgroundTypes,i as TilingStrategies};

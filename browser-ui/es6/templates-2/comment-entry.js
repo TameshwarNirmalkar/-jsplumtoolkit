@@ -1,0 +1,1 @@
+import{defineProperty as t}from"../_virtual/_rollupPluginBabelHelpers.js";import{AbstractEntry as e}from"./abstract-entry.js";class r extends e{constructor(e,r){super(r);t(this,"type","comment");t(this,"comment",void 0);this.comment=e}}export{r as CommentEntry};

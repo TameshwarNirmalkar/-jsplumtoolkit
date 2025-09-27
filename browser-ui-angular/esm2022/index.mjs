@@ -1,0 +1,27 @@
+/*
+ * Public API Surface of browser-ui-angular
+ * @packageDocumentation
+ * @groupDescription Components
+ * Available Angular components.
+ */
+export * from './lib/browser-ui-angular.module';
+export * from './lib/jsplumbtoolkit-service';
+export * from './lib/legacy-base-node-component';
+export * from './lib/legacy-base-port-component';
+export * from './lib/base.port.component';
+export * from './lib/base.node.component';
+export * from './lib/base.group.component';
+export * from './lib/common';
+export * from './lib/miniview-component';
+export * from './lib/surface-component';
+export * from './lib/overlay-component';
+export * from './lib/surface-drop-component';
+export * from './lib/drop-component';
+export * from './lib/shape.library.component';
+export * from './lib/shape.library.palette.component';
+export * from './lib/controls-component';
+export * from './lib/export-controls-component';
+export * from './lib/edge.type.picker.component';
+export * from './lib/inspector.component';
+function stub() { } //DO NOT REMOVE
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW5kZXguanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9wcm9qZWN0cy9qc3BsdW1idG9vbGtpdC9icm93c2VyLXVpLWFuZ3VsYXIvc3JjL2luZGV4LnRzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBOzs7OztHQUtHO0FBRUgsY0FBYyxpQ0FBaUMsQ0FBQTtBQUMvQyxjQUFjLDhCQUE4QixDQUFBO0FBQzVDLGNBQWMsa0NBQWtDLENBQUE7QUFDaEQsY0FBYyxrQ0FBa0MsQ0FBQTtBQUNoRCxjQUFjLDJCQUEyQixDQUFBO0FBQ3pDLGNBQWMsMkJBQTJCLENBQUE7QUFDekMsY0FBYyw0QkFBNEIsQ0FBQTtBQUMxQyxjQUFjLGNBQWMsQ0FBQTtBQUM1QixjQUFjLDBCQUEwQixDQUFBO0FBQ3hDLGNBQWMseUJBQXlCLENBQUE7QUFDdkMsY0FBYyx5QkFBeUIsQ0FBQTtBQUN2QyxjQUFjLDhCQUE4QixDQUFDO0FBQzdDLGNBQWMsc0JBQXNCLENBQUM7QUFDckMsY0FBYywrQkFBK0IsQ0FBQztBQUM5QyxjQUFjLHVDQUF1QyxDQUFDO0FBQ3RELGNBQWMsMEJBQTBCLENBQUM7QUFDekMsY0FBYyxpQ0FBaUMsQ0FBQztBQUNoRCxjQUFjLGtDQUFrQyxDQUFDO0FBQ2pELGNBQWMsMkJBQTJCLENBQUE7QUFHekMsU0FBUyxJQUFJLEtBQUksQ0FBQyxDQUFBLGVBQWUiLCJzb3VyY2VzQ29udGVudCI6WyIvKlxuICogUHVibGljIEFQSSBTdXJmYWNlIG9mIGJyb3dzZXItdWktYW5ndWxhclxuICogQHBhY2thZ2VEb2N1bWVudGF0aW9uXG4gKiBAZ3JvdXBEZXNjcmlwdGlvbiBDb21wb25lbnRzXG4gKiBBdmFpbGFibGUgQW5ndWxhciBjb21wb25lbnRzLlxuICovXG5cbmV4cG9ydCAqIGZyb20gJy4vbGliL2Jyb3dzZXItdWktYW5ndWxhci5tb2R1bGUnXG5leHBvcnQgKiBmcm9tICcuL2xpYi9qc3BsdW1idG9vbGtpdC1zZXJ2aWNlJ1xuZXhwb3J0ICogZnJvbSAnLi9saWIvbGVnYWN5LWJhc2Utbm9kZS1jb21wb25lbnQnXG5leHBvcnQgKiBmcm9tICcuL2xpYi9sZWdhY3ktYmFzZS1wb3J0LWNvbXBvbmVudCdcbmV4cG9ydCAqIGZyb20gJy4vbGliL2Jhc2UucG9ydC5jb21wb25lbnQnXG5leHBvcnQgKiBmcm9tICcuL2xpYi9iYXNlLm5vZGUuY29tcG9uZW50J1xuZXhwb3J0ICogZnJvbSAnLi9saWIvYmFzZS5ncm91cC5jb21wb25lbnQnXG5leHBvcnQgKiBmcm9tICcuL2xpYi9jb21tb24nXG5leHBvcnQgKiBmcm9tICcuL2xpYi9taW5pdmlldy1jb21wb25lbnQnXG5leHBvcnQgKiBmcm9tICcuL2xpYi9zdXJmYWNlLWNvbXBvbmVudCdcbmV4cG9ydCAqIGZyb20gJy4vbGliL292ZXJsYXktY29tcG9uZW50J1xuZXhwb3J0ICogZnJvbSAnLi9saWIvc3VyZmFjZS1kcm9wLWNvbXBvbmVudCc7XG5leHBvcnQgKiBmcm9tICcuL2xpYi9kcm9wLWNvbXBvbmVudCc7XG5leHBvcnQgKiBmcm9tICcuL2xpYi9zaGFwZS5saWJyYXJ5LmNvbXBvbmVudCc7XG5leHBvcnQgKiBmcm9tICcuL2xpYi9zaGFwZS5saWJyYXJ5LnBhbGV0dGUuY29tcG9uZW50JztcbmV4cG9ydCAqIGZyb20gJy4vbGliL2NvbnRyb2xzLWNvbXBvbmVudCc7XG5leHBvcnQgKiBmcm9tICcuL2xpYi9leHBvcnQtY29udHJvbHMtY29tcG9uZW50JztcbmV4cG9ydCAqIGZyb20gJy4vbGliL2VkZ2UudHlwZS5waWNrZXIuY29tcG9uZW50JztcbmV4cG9ydCAqIGZyb20gJy4vbGliL2luc3BlY3Rvci5jb21wb25lbnQnXG5cblxuZnVuY3Rpb24gc3R1YigpIHt9Ly9ETyBOT1QgUkVNT1ZFXG4iXX0=

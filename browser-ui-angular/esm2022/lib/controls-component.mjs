@@ -1,0 +1,118 @@
+import { Component, Input } from '@angular/core';
+import { EVENT_UNDOREDO_UPDATE, EVENT_SURFACE_MODE_CHANGED, FALSE, TRUE, SURFACE_MODE_PAN, SURFACE_MODE_SELECT, ZOOM_TO_FIT_VIEW_BOX, ZOOM_TO_FIT_PATH, LASSO_VIEW_BOX, LASSO_PATH, PAN_VIEW_BOX, PAN_PATH, LassoPlugin } from '@jsplumbtoolkit/browser-ui';
+import { DEFAULT_ANGULAR_SURFACE_ID } from "./common";
+import * as i0 from "@angular/core";
+import * as i1 from "./jsplumbtoolkit-service";
+import * as i2 from "@angular/common";
+const ATTRIBUTE_CAN_UNDO = "can-undo";
+const ATTRIBUTE_CAN_REDO = "can-redo";
+const CLASS_SELECTED_MODE = "jtk-selected-mode";
+/**
+ * This component was written for the JsPlumb demonstration applications. We've included it in JsPlumb's
+ * angular integration as it may provide a useful base on which to build your own. Out of the box this is "production ready",
+ * but it does assume that either you're including the `jsplumbtoolkit-controls.css` stylesheet in your cascade,
+ * or you've pulled out the relevant styles from that stylesheet. Also note that the default prompt for users when they
+ * press the 'clear' button is in English, as are the button tooltips.
+ * @group Components
+ */
+export class ControlsComponent {
+    constructor(el, $jsplumb, cdr) {
+        this.el = el;
+        this.$jsplumb = $jsplumb;
+        this.cdr = cdr;
+        this.undoRedo = true;
+        this.zoomToExtents = true;
+        this.clear = true;
+        this.surfaceId = DEFAULT_ANGULAR_SURFACE_ID;
+        this.clearMessage = "Clear dataset?";
+        this.buttons = [];
+        this.orientation = 'row';
+        this.showPanButton = true;
+        this.showLassoButton = true;
+    }
+    ngOnInit() {
+        this.modeButtons = this.buttons.filter(b => b.mode != null);
+        this.otherButtons = this.buttons.filter(b => b.mode == null);
+        this.$jsplumb.getSurface(this.surfaceId, (s) => {
+            this.surface = s;
+            this.showLassoButton = s.getPlugin(LassoPlugin.type) != null;
+            this.showPanButton = this.showLassoButton === true;
+            this.surface.bind(EVENT_SURFACE_MODE_CHANGED, (mode) => {
+                const controls = this.getNativeElement(this.el);
+                this.surface.removeClass(controls.querySelectorAll('[data-mode]'), CLASS_SELECTED_MODE);
+                this.surface.addClass(controls.querySelectorAll(`[data-mode='${mode}']`), CLASS_SELECTED_MODE);
+            });
+            this.surface.toolkitInstance.bind(EVENT_UNDOREDO_UPDATE, (state) => {
+                const controls = this.getNativeElement(this.el);
+                controls.setAttribute(ATTRIBUTE_CAN_UNDO, state.undoCount > 0 ? TRUE : FALSE);
+                controls.setAttribute(ATTRIBUTE_CAN_REDO, state.redoCount > 0 ? TRUE : FALSE);
+            });
+            this.cdr.detectChanges();
+        });
+    }
+    getNativeElement(component) {
+        return (component.nativeElement || component._nativeElement || component.location.nativeElement).childNodes[0];
+    }
+    panMode() {
+        this.surface.setMode(SURFACE_MODE_PAN);
+    }
+    selectMode() {
+        this.surface.setMode(SURFACE_MODE_SELECT);
+    }
+    zoomToFit() {
+        this.surface.toolkitInstance.clearSelection();
+        this.surface.zoomToFit();
+    }
+    undo() {
+        this.surface.toolkitInstance.undo();
+    }
+    redo() {
+        this.surface.toolkitInstance.redo();
+    }
+    doClear() {
+        const t = this.surface.toolkitInstance;
+        if ((t.getNodeCount() === 0 && t.getGroupCount() === 0) || confirm(this.clearMessage)) {
+            t.clear();
+        }
+    }
+    static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.12", ngImport: i0, type: ControlsComponent, deps: [{ token: i0.ElementRef }, { token: i1.jsPlumbService }, { token: i0.ChangeDetectorRef }], target: i0.ɵɵFactoryTarget.Component }); }
+    static { this.ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "16.2.12", type: ControlsComponent, selector: "jsplumb-controls", inputs: { undoRedo: "undoRedo", zoomToExtents: "zoomToExtents", clear: "clear", surfaceId: "surfaceId", clearMessage: "clearMessage", buttons: "buttons", orientation: "orientation" }, ngImport: i0, template: "<div class=\"jtk-controls\" [attr.data-jtk-orientation]=\"orientation\">\n              <i *ngIf=\"showPanButton\" class=\"jtk-pan-mode jtk-selected-mode\" data-mode=\"pan\" title=\"Pan Mode\" (click)=\"panMode()\">\n                <svg viewBox=\"0 0 24 24\" stroke=\"currentColor\" fill=\"none\"><path d=\"M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5 M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5 M14 5.5a1.5 1.5 0 0 1 3 0v6.5 M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47\"></path></svg>\n              </i>\n              <i *ngIf=\"showLassoButton\" class=\"jtk-select-mode\" data-mode=\"select\" title=\"Select Mode\" (click)=\"selectMode()\">\n                <svg fill=\"currentColor\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path d=\"M18.2848192,17.5777124 L20.8535534,20.1464466 C21.0488155,20.3417088 21.0488155,20.6582912 20.8535534,20.8535534 C20.6582912,21.0488155 20.3417088,21.0488155 20.1464466,20.8535534 L17.5777124,18.2848192 L15.9160251,20.7773501 C15.6899572,21.116452 15.1749357,21.0571624 15.0318354,20.6755617 L12.0318354,12.6755617 C11.8811067,12.2736185 12.2736185,11.8811067 12.6755617,12.0318354 L20.6755617,15.0318354 C21.0571624,15.1749357 21.116452,15.6899572 20.7773501,15.9160251 L18.2848192,17.5777124 L18.2848192,17.5777124 Z M17.2312404,17.0782479 L19.4104716,15.6254271 L13.3544004,13.3544004 L15.6254271,19.4104716 L17.0782479,17.2312404 C17.0974475,17.2011742 17.1201804,17.1727128 17.1464466,17.1464466 C17.1727128,17.1201804 17.2011742,17.0974475 17.2312404,17.0782479 L17.2312404,17.0782479 Z M5.5,3 C5.77614237,3 6,3.22385763 6,3.5 C6,3.77614237 5.77614237,4 5.5,4 C4.67157288,4 4,4.67157288 4,5.5 C4,5.77614237 3.77614237,6 3.5,6 C3.22385763,6 3,5.77614237 3,5.5 C3,4.11928813 4.11928813,3 5.5,3 Z M8.5,4 C8.22385763,4 8,3.77614237 8,3.5 C8,3.22385763 8.22385763,3 8.5,3 L10.5,3 C10.7761424,3 11,3.22385763 11,3.5 C11,3.77614237 10.7761424,4 10.5,4 L8.5,4 Z M13.5,4 C13.2238576,4 13,3.77614237 13,3.5 C13,3.22385763 13.2238576,3 13.5,3 L15.5,3 C15.7761424,3 16,3.22385763 16,3.5 C16,3.77614237 15.7761424,4 15.5,4 L13.5,4 Z M8.5,21 C8.22385763,21 8,20.7761424 8,20.5 C8,20.2238576 8.22385763,20 8.5,20 L10.5,20 C10.7761424,20 11,20.2238576 11,20.5 C11,20.7761424 10.7761424,21 10.5,21 L8.5,21 Z M3,8.5 C3,8.22385763 3.22385763,8 3.5,8 C3.77614237,8 4,8.22385763 4,8.5 L4,10.5 C4,10.7761424 3.77614237,11 3.5,11 C3.22385763,11 3,10.7761424 3,10.5 L3,8.5 Z M3,13.5 C3,13.2238576 3.22385763,13 3.5,13 C3.77614237,13 4,13.2238576 4,13.5 L4,15.5 C4,15.7761424 3.77614237,16 3.5,16 C3.22385763,16 3,15.7761424 3,15.5 L3,13.5 Z M3,18.5 C3,18.2238576 3.22385763,18 3.5,18 C3.77614237,18 4,18.2238576 4,18.5 C4,19.3284271 4.67157288,20 5.5,20 C5.77614237,20 6,20.2238576 6,20.5 C6,20.7761424 5.77614237,21 5.5,21 C4.11928813,21 3,19.8807119 3,18.5 Z M21,10.5 C21,10.7761424 20.7761424,11 20.5,11 C20.2238576,11 20,10.7761424 20,10.5 L20,8.5 C20,8.22385763 20.2238576,8 20.5,8 C20.7761424,8 21,8.22385763 21,8.5 L21,10.5 Z M21,5.5 C21,5.77614237 20.7761424,6 20.5,6 C20.2238576,6 20,5.77614237 20,5.5 C20,4.67157288 19.3284271,4 18.5,4 C18.2238576,4 18,3.77614237 18,3.5 C18,3.22385763 18.2238576,3 18.5,3 C19.8807119,3 21,4.11928813 21,5.5 Z\"></path></svg>\n            </i>  \n              <i *ngFor=\"let button of modeButtons\" data-mode=\"{{button.mode}}\" class=\"{{button.class}}\" title=\"{{button.title}}\"></i>\n              \n              <i *ngIf=\"zoomToExtents\" class=\"jtk-zoom-to-fit\" data-reset=\"true\" title=\"Zoom To Fit\" (click)=\"zoomToFit()\">\n                    <svg viewBox=\"0 0 32 30\" stroke=\"currentColor\" fill=\"currentColor\"><path d=\"M3.692 4.63c0-.53.4-.938.939-.938h5.215V0H4.708C2.13 0 0 2.054 0 4.63v5.216h3.692V4.631zM27.354 0h-5.2v3.692h5.17c.53 0 .984.4.984.939v5.215H32V4.631A4.624 4.624 0 0027.354 0zm.954 24.83c0 .532-.4.94-.939.94h-5.215v3.768h5.215c2.577 0 4.631-2.13 4.631-4.707v-5.139h-3.692v5.139zm-23.677.94c-.531 0-.939-.4-.939-.94v-5.138H0v5.139c0 2.577 2.13 4.707 4.708 4.707h5.138V25.77H4.631z\"></path></svg>              \n                </i>\n              <i *ngIf=\"undoRedo\" class=\"jtk-undo\" data-undo=\"true\" title=\"Undo last action\" (click)=\"undo()\"></i>\n              <i *ngIf=\"undoRedo\" class=\"jtk-redo\" data-redo=\"true\" title=\"Redo last action\" (click)=\"redo()\"></i>\n              <i *ngIf=\"clear\" class=\"jtk-clear-dataset\" [title]=\"clearMessage\" (click)=\"doClear()\"></i>              \n              <i *ngFor=\"let button of otherButtons\" class=\"{{button.class}}\" title=\"{{button.title}}\"></i>\n          </div>", isInline: true, dependencies: [{ kind: "directive", type: i2.NgForOf, selector: "[ngFor][ngForOf]", inputs: ["ngForOf", "ngForTrackBy", "ngForTemplate"] }, { kind: "directive", type: i2.NgIf, selector: "[ngIf]", inputs: ["ngIf", "ngIfThen", "ngIfElse"] }] }); }
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "16.2.12", ngImport: i0, type: ControlsComponent, decorators: [{
+            type: Component,
+            args: [{
+                    selector: 'jsplumb-controls',
+                    template: `<div class="jtk-controls" [attr.data-jtk-orientation]="orientation">
+              <i *ngIf="showPanButton" class="jtk-pan-mode ${CLASS_SELECTED_MODE}" data-mode="${SURFACE_MODE_PAN}" title="Pan Mode" (click)="panMode()">
+                <svg viewBox="${PAN_VIEW_BOX}" stroke="currentColor" fill="none"><path d="${PAN_PATH}"></path></svg>
+              </i>
+              <i *ngIf="showLassoButton" class="jtk-select-mode" data-mode="${SURFACE_MODE_SELECT}" title="Select Mode" (click)="selectMode()">
+                <svg fill="currentColor" viewBox="${LASSO_VIEW_BOX}" stroke="currentColor"><path d="${LASSO_PATH}"></path></svg>
+            </i>  
+              <i *ngFor="let button of modeButtons" data-mode="{{button.mode}}" class="{{button.class}}" title="{{button.title}}"></i>
+              
+              <i *ngIf="zoomToExtents" class="jtk-zoom-to-fit" data-reset="true" title="Zoom To Fit" (click)="zoomToFit()">
+                    <svg viewBox="${ZOOM_TO_FIT_VIEW_BOX}" stroke="currentColor" fill="currentColor"><path d="${ZOOM_TO_FIT_PATH}"></path></svg>              
+                </i>
+              <i *ngIf="undoRedo" class="jtk-undo" data-undo="true" title="Undo last action" (click)="undo()"></i>
+              <i *ngIf="undoRedo" class="jtk-redo" data-redo="true" title="Redo last action" (click)="redo()"></i>
+              <i *ngIf="clear" class="jtk-clear-dataset" [title]="clearMessage" (click)="doClear()"></i>              
+              <i *ngFor="let button of otherButtons" class="{{button.class}}" title="{{button.title}}"></i>
+          </div>`
+                }]
+        }], ctorParameters: function () { return [{ type: i0.ElementRef }, { type: i1.jsPlumbService }, { type: i0.ChangeDetectorRef }]; }, propDecorators: { undoRedo: [{
+                type: Input
+            }], zoomToExtents: [{
+                type: Input
+            }], clear: [{
+                type: Input
+            }], surfaceId: [{
+                type: Input
+            }], clearMessage: [{
+                type: Input
+            }], buttons: [{
+                type: Input
+            }], orientation: [{
+                type: Input
+            }] } });
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29udHJvbHMtY29tcG9uZW50LmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vcHJvamVjdHMvanNwbHVtYnRvb2xraXQvYnJvd3Nlci11aS1hbmd1bGFyL3NyYy9saWIvY29udHJvbHMtY29tcG9uZW50LnRzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE9BQU8sRUFBb0IsU0FBUyxFQUFjLEtBQUssRUFBUyxNQUFNLGVBQWUsQ0FBQTtBQUVyRixPQUFPLEVBQ0wscUJBQXFCLEVBRXJCLDBCQUEwQixFQUUxQixLQUFLLEVBQUUsSUFBSSxFQUFFLGdCQUFnQixFQUFFLG1CQUFtQixFQUNsRCxvQkFBb0IsRUFBRSxnQkFBZ0IsRUFBRSxjQUFjLEVBQUUsVUFBVSxFQUFFLFlBQVksRUFBRSxRQUFRLEVBQUUsV0FBVyxFQUN4RyxNQUFNLDRCQUE0QixDQUFBO0FBRW5DLE9BQU8sRUFBQywwQkFBMEIsRUFBQyxNQUFNLFVBQVUsQ0FBQTs7OztBQUVuRCxNQUFNLGtCQUFrQixHQUFHLFVBQVUsQ0FBQTtBQUNyQyxNQUFNLGtCQUFrQixHQUFHLFVBQVUsQ0FBQTtBQUNyQyxNQUFNLG1CQUFtQixHQUFHLG1CQUFtQixDQUFBO0FBRS9DOzs7Ozs7O0dBT0c7QUFxQkgsTUFBTSxPQUFPLGlCQUFpQjtJQWtCNUIsWUFBb0IsRUFBYyxFQUFVLFFBQXdCLEVBQVUsR0FBcUI7UUFBL0UsT0FBRSxHQUFGLEVBQUUsQ0FBWTtRQUFVLGFBQVEsR0FBUixRQUFRLENBQWdCO1FBQVUsUUFBRyxHQUFILEdBQUcsQ0FBa0I7UUFoQjFGLGFBQVEsR0FBVyxJQUFJLENBQUE7UUFDdkIsa0JBQWEsR0FBVyxJQUFJLENBQUE7UUFDNUIsVUFBSyxHQUFXLElBQUksQ0FBQTtRQUNwQixjQUFTLEdBQVksMEJBQTBCLENBQUE7UUFDL0MsaUJBQVksR0FBVSxnQkFBZ0IsQ0FBQTtRQUN0QyxZQUFPLEdBQTRCLEVBQUUsQ0FBQTtRQUNyQyxnQkFBVyxHQUFVLEtBQUssQ0FBQTtRQU9uQyxrQkFBYSxHQUFXLElBQUksQ0FBQTtRQUM1QixvQkFBZSxHQUFXLElBQUksQ0FBQTtJQUV5RSxDQUFDO0lBRXhHLFFBQVE7UUFDTixJQUFJLENBQUMsV0FBVyxHQUFHLElBQUksQ0FBQyxPQUFPLENBQUMsTUFBTSxDQUFDLENBQUMsQ0FBQyxFQUFFLENBQUMsQ0FBQyxDQUFDLElBQUksSUFBSSxJQUFJLENBQUMsQ0FBQTtRQUMzRCxJQUFJLENBQUMsWUFBWSxHQUFHLElBQUksQ0FBQyxPQUFPLENBQUMsTUFBTSxDQUFDLENBQUMsQ0FBQyxFQUFFLENBQUMsQ0FBQyxDQUFDLElBQUksSUFBSSxJQUFJLENBQUMsQ0FBQTtRQUU1RCxJQUFJLENBQUMsUUFBUSxDQUFDLFVBQVUsQ0FBQyxJQUFJLENBQUMsU0FBUyxFQUFFLENBQUMsQ0FBVSxFQUFFLEVBQUU7WUFFdEQsSUFBSSxDQUFDLE9BQU8sR0FBRyxDQUFDLENBQUE7WUFFaEIsSUFBSSxDQUFDLGVBQWUsR0FBRyxDQUFDLENBQUMsU0FBUyxDQUFDLFdBQVcsQ0FBQyxJQUFJLENBQUMsSUFBSSxJQUFJLENBQUE7WUFDNUQsSUFBSSxDQUFDLGFBQWEsR0FBRyxJQUFJLENBQUMsZUFBZSxLQUFLLElBQUksQ0FBQTtZQUVsRCxJQUFJLENBQUMsT0FBTyxDQUFDLElBQUksQ0FBQywwQkFBMEIsRUFBRSxDQUFDLElBQWlCLEVBQUUsRUFBRTtnQkFDbEUsTUFBTSxRQUFRLEdBQUcsSUFBSSxDQUFDLGdCQUFnQixDQUFDLElBQUksQ0FBQyxFQUFFLENBQUMsQ0FBQTtnQkFDL0MsSUFBSSxDQUFDLE9BQU8sQ0FBQyxXQUFXLENBQUMsUUFBUSxDQUFDLGdCQUFnQixDQUFDLGFBQWEsQ0FBQyxFQUFFLG1CQUFtQixDQUFDLENBQUE7Z0JBQ3ZGLElBQUksQ0FBQyxPQUFPLENBQUMsUUFBUSxDQUFDLFFBQVEsQ0FBQyxnQkFBZ0IsQ0FBQyxlQUFlLElBQUksSUFBSSxDQUFDLEVBQUUsbUJBQW1CLENBQUMsQ0FBQTtZQUNoRyxDQUFDLENBQUMsQ0FBQztZQUVILElBQUksQ0FBQyxPQUFPLENBQUMsZUFBZSxDQUFDLElBQUksQ0FBQyxxQkFBcUIsRUFBRSxDQUFDLEtBQTJCLEVBQUUsRUFBRTtnQkFDdkYsTUFBTSxRQUFRLEdBQUcsSUFBSSxDQUFDLGdCQUFnQixDQUFDLElBQUksQ0FBQyxFQUFFLENBQUMsQ0FBQTtnQkFDL0MsUUFBUSxDQUFDLFlBQVksQ0FBQyxrQkFBa0IsRUFBRSxLQUFLLENBQUMsU0FBUyxHQUFHLENBQUMsQ0FBQyxDQUFDLENBQUMsSUFBSSxDQUFDLENBQUMsQ0FBQyxLQUFLLENBQUMsQ0FBQTtnQkFDN0UsUUFBUSxDQUFDLFlBQVksQ0FBQyxrQkFBa0IsRUFBRSxLQUFLLENBQUMsU0FBUyxHQUFHLENBQUMsQ0FBQyxDQUFDLENBQUMsSUFBSSxDQUFDLENBQUMsQ0FBQyxLQUFLLENBQUMsQ0FBQTtZQUMvRSxDQUFDLENBQUMsQ0FBQTtZQUVGLElBQUksQ0FBQyxHQUFHLENBQUMsYUFBYSxFQUFFLENBQUE7UUFFMUIsQ0FBQyxDQUFDLENBQUE7SUFFSixDQUFDO0lBRUQsZ0JBQWdCLENBQUMsU0FBYztRQUM3QixPQUFPLENBQUMsU0FBUyxDQUFDLGFBQWEsSUFBSSxTQUFTLENBQUMsY0FBYyxJQUFJLFNBQVMsQ0FBQyxRQUFRLENBQUMsYUFBYSxDQUFDLENBQUMsVUFBVSxDQUFDLENBQUMsQ0FBQyxDQUFBO0lBQ2hILENBQUM7SUFFRCxPQUFPO1FBQ0wsSUFBSSxDQUFDLE9BQU8sQ0FBQyxPQUFPLENBQUMsZ0JBQWdCLENBQUMsQ0FBQTtJQUN4QyxDQUFDO0lBRUQsVUFBVTtRQUNSLElBQUksQ0FBQyxPQUFPLENBQUMsT0FBTyxDQUFDLG1CQUFtQixDQUFDLENBQUE7SUFDM0MsQ0FBQztJQUVELFNBQVM7UUFDUCxJQUFJLENBQUMsT0FBTyxDQUFDLGVBQWUsQ0FBQyxjQUFjLEVBQUUsQ0FBQTtRQUM3QyxJQUFJLENBQUMsT0FBTyxDQUFDLFNBQVMsRUFBRSxDQUFBO0lBQzFCLENBQUM7SUFFRCxJQUFJO1FBQ0YsSUFBSSxDQUFDLE9BQU8sQ0FBQyxlQUFlLENBQUMsSUFBSSxFQUFFLENBQUE7SUFDckMsQ0FBQztJQUVELElBQUk7UUFDRixJQUFJLENBQUMsT0FBTyxDQUFDLGVBQWUsQ0FBQyxJQUFJLEVBQUUsQ0FBQTtJQUNyQyxDQUFDO0lBRUQsT0FBTztRQUNMLE1BQU0sQ0FBQyxHQUFHLElBQUksQ0FBQyxPQUFPLENBQUMsZUFBZSxDQUFBO1FBQ3RDLElBQUksQ0FBQyxDQUFDLENBQUMsWUFBWSxFQUFFLEtBQUssQ0FBQyxJQUFJLENBQUMsQ0FBQyxhQUFhLEVBQUUsS0FBSyxDQUFDLENBQUMsSUFBSSxPQUFPLENBQUMsSUFBSSxDQUFDLFlBQVksQ0FBQyxFQUFFO1lBQ3JGLENBQUMsQ0FBQyxLQUFLLEVBQUUsQ0FBQTtTQUNWO0lBQ0gsQ0FBQzsrR0EvRVUsaUJBQWlCO21HQUFqQixpQkFBaUI7OzRGQUFqQixpQkFBaUI7a0JBcEI3QixTQUFTO21CQUFDO29CQUNULFFBQVEsRUFBRSxrQkFBa0I7b0JBQzVCLFFBQVEsRUFBRTs2REFDaUQsbUJBQW1CLGdCQUFnQixnQkFBZ0I7Z0NBQ2hGLFlBQVksZ0RBQWdELFFBQVE7OzhFQUV0QixtQkFBbUI7b0RBQzdDLGNBQWMsb0NBQW9DLFVBQVU7Ozs7O29DQUs1RSxvQkFBb0Isd0RBQXdELGdCQUFnQjs7Ozs7O2lCQU0vRztpQkFDaEI7OEpBR1UsUUFBUTtzQkFBaEIsS0FBSztnQkFDRyxhQUFhO3NCQUFyQixLQUFLO2dCQUNHLEtBQUs7c0JBQWIsS0FBSztnQkFDRyxTQUFTO3NCQUFqQixLQUFLO2dCQUNHLFlBQVk7c0JBQXBCLEtBQUs7Z0JBQ0csT0FBTztzQkFBZixLQUFLO2dCQUNHLFdBQVc7c0JBQW5CLEtBQUsiLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQge0NoYW5nZURldGVjdG9yUmVmLCBDb21wb25lbnQsIEVsZW1lbnRSZWYsIElucHV0LCBPbkluaXR9IGZyb20gJ0Bhbmd1bGFyL2NvcmUnXG5cbmltcG9ydCB7XG4gIEVWRU5UX1VORE9SRURPX1VQREFURSxcbiAgVW5kb1JlZG9VcGRhdGVQYXJhbXMsXG4gIEVWRU5UX1NVUkZBQ0VfTU9ERV9DSEFOR0VELFxuICBTdXJmYWNlLFxuICBGQUxTRSwgVFJVRSwgU1VSRkFDRV9NT0RFX1BBTiwgU1VSRkFDRV9NT0RFX1NFTEVDVCwgQ29udHJvbHNDb21wb25lbnRCdXR0b25zLCBTdXJmYWNlTW9kZSxcbiAgWk9PTV9UT19GSVRfVklFV19CT1gsIFpPT01fVE9fRklUX1BBVEgsIExBU1NPX1ZJRVdfQk9YLCBMQVNTT19QQVRILCBQQU5fVklFV19CT1gsIFBBTl9QQVRILCBMYXNzb1BsdWdpblxufSBmcm9tICdAanNwbHVtYnRvb2xraXQvYnJvd3Nlci11aSdcbmltcG9ydCB7anNQbHVtYlNlcnZpY2V9IGZyb20gJy4vanNwbHVtYnRvb2xraXQtc2VydmljZSdcbmltcG9ydCB7REVGQVVMVF9BTkdVTEFSX1NVUkZBQ0VfSUR9IGZyb20gXCIuL2NvbW1vblwiXG5cbmNvbnN0IEFUVFJJQlVURV9DQU5fVU5ETyA9IFwiY2FuLXVuZG9cIlxuY29uc3QgQVRUUklCVVRFX0NBTl9SRURPID0gXCJjYW4tcmVkb1wiXG5jb25zdCBDTEFTU19TRUxFQ1RFRF9NT0RFID0gXCJqdGstc2VsZWN0ZWQtbW9kZVwiXG5cbi8qKlxuICogVGhpcyBjb21wb25lbnQgd2FzIHdyaXR0ZW4gZm9yIHRoZSBKc1BsdW1iIGRlbW9uc3RyYXRpb24gYXBwbGljYXRpb25zLiBXZSd2ZSBpbmNsdWRlZCBpdCBpbiBKc1BsdW1iJ3NcbiAqIGFuZ3VsYXIgaW50ZWdyYXRpb24gYXMgaXQgbWF5IHByb3ZpZGUgYSB1c2VmdWwgYmFzZSBvbiB3aGljaCB0byBidWlsZCB5b3VyIG93bi4gT3V0IG9mIHRoZSBib3ggdGhpcyBpcyBcInByb2R1Y3Rpb24gcmVhZHlcIixcbiAqIGJ1dCBpdCBkb2VzIGFzc3VtZSB0aGF0IGVpdGhlciB5b3UncmUgaW5jbHVkaW5nIHRoZSBganNwbHVtYnRvb2xraXQtY29udHJvbHMuY3NzYCBzdHlsZXNoZWV0IGluIHlvdXIgY2FzY2FkZSxcbiAqIG9yIHlvdSd2ZSBwdWxsZWQgb3V0IHRoZSByZWxldmFudCBzdHlsZXMgZnJvbSB0aGF0IHN0eWxlc2hlZXQuIEFsc28gbm90ZSB0aGF0IHRoZSBkZWZhdWx0IHByb21wdCBmb3IgdXNlcnMgd2hlbiB0aGV5XG4gKiBwcmVzcyB0aGUgJ2NsZWFyJyBidXR0b24gaXMgaW4gRW5nbGlzaCwgYXMgYXJlIHRoZSBidXR0b24gdG9vbHRpcHMuXG4gKiBAZ3JvdXAgQ29tcG9uZW50c1xuICovXG5AQ29tcG9uZW50KHtcbiAgc2VsZWN0b3I6ICdqc3BsdW1iLWNvbnRyb2xzJyxcbiAgdGVtcGxhdGU6IGA8ZGl2IGNsYXNzPVwianRrLWNvbnRyb2xzXCIgW2F0dHIuZGF0YS1qdGstb3JpZW50YXRpb25dPVwib3JpZW50YXRpb25cIj5cbiAgICAgICAgICAgICAgPGkgKm5nSWY9XCJzaG93UGFuQnV0dG9uXCIgY2xhc3M9XCJqdGstcGFuLW1vZGUgJHtDTEFTU19TRUxFQ1RFRF9NT0RFfVwiIGRhdGEtbW9kZT1cIiR7U1VSRkFDRV9NT0RFX1BBTn1cIiB0aXRsZT1cIlBhbiBNb2RlXCIgKGNsaWNrKT1cInBhbk1vZGUoKVwiPlxuICAgICAgICAgICAgICAgIDxzdmcgdmlld0JveD1cIiR7UEFOX1ZJRVdfQk9YfVwiIHN0cm9rZT1cImN1cnJlbnRDb2xvclwiIGZpbGw9XCJub25lXCI+PHBhdGggZD1cIiR7UEFOX1BBVEh9XCI+PC9wYXRoPjwvc3ZnPlxuICAgICAgICAgICAgICA8L2k+XG4gICAgICAgICAgICAgIDxpICpuZ0lmPVwic2hvd0xhc3NvQnV0dG9uXCIgY2xhc3M9XCJqdGstc2VsZWN0LW1vZGVcIiBkYXRhLW1vZGU9XCIke1NVUkZBQ0VfTU9ERV9TRUxFQ1R9XCIgdGl0bGU9XCJTZWxlY3QgTW9kZVwiIChjbGljayk9XCJzZWxlY3RNb2RlKClcIj5cbiAgICAgICAgICAgICAgICA8c3ZnIGZpbGw9XCJjdXJyZW50Q29sb3JcIiB2aWV3Qm94PVwiJHtMQVNTT19WSUVXX0JPWH1cIiBzdHJva2U9XCJjdXJyZW50Q29sb3JcIj48cGF0aCBkPVwiJHtMQVNTT19QQVRIfVwiPjwvcGF0aD48L3N2Zz5cbiAgICAgICAgICAgIDwvaT4gIFxuICAgICAgICAgICAgICA8aSAqbmdGb3I9XCJsZXQgYnV0dG9uIG9mIG1vZGVCdXR0b25zXCIgZGF0YS1tb2RlPVwie3tidXR0b24ubW9kZX19XCIgY2xhc3M9XCJ7e2J1dHRvbi5jbGFzc319XCIgdGl0bGU9XCJ7e2J1dHRvbi50aXRsZX19XCI+PC9pPlxuICAgICAgICAgICAgICBcbiAgICAgICAgICAgICAgPGkgKm5nSWY9XCJ6b29tVG9FeHRlbnRzXCIgY2xhc3M9XCJqdGstem9vbS10by1maXRcIiBkYXRhLXJlc2V0PVwidHJ1ZVwiIHRpdGxlPVwiWm9vbSBUbyBGaXRcIiAoY2xpY2spPVwiem9vbVRvRml0KClcIj5cbiAgICAgICAgICAgICAgICAgICAgPHN2ZyB2aWV3Qm94PVwiJHtaT09NX1RPX0ZJVF9WSUVXX0JPWH1cIiBzdHJva2U9XCJjdXJyZW50Q29sb3JcIiBmaWxsPVwiY3VycmVudENvbG9yXCI+PHBhdGggZD1cIiR7Wk9PTV9UT19GSVRfUEFUSH1cIj48L3BhdGg+PC9zdmc+ICAgICAgICAgICAgICBcbiAgICAgICAgICAgICAgICA8L2k+XG4gICAgICAgICAgICAgIDxpICpuZ0lmPVwidW5kb1JlZG9cIiBjbGFzcz1cImp0ay11bmRvXCIgZGF0YS11bmRvPVwidHJ1ZVwiIHRpdGxlPVwiVW5kbyBsYXN0IGFjdGlvblwiIChjbGljayk9XCJ1bmRvKClcIj48L2k+XG4gICAgICAgICAgICAgIDxpICpuZ0lmPVwidW5kb1JlZG9cIiBjbGFzcz1cImp0ay1yZWRvXCIgZGF0YS1yZWRvPVwidHJ1ZVwiIHRpdGxlPVwiUmVkbyBsYXN0IGFjdGlvblwiIChjbGljayk9XCJyZWRvKClcIj48L2k+XG4gICAgICAgICAgICAgIDxpICpuZ0lmPVwiY2xlYXJcIiBjbGFzcz1cImp0ay1jbGVhci1kYXRhc2V0XCIgW3RpdGxlXT1cImNsZWFyTWVzc2FnZVwiIChjbGljayk9XCJkb0NsZWFyKClcIj48L2k+ICAgICAgICAgICAgICBcbiAgICAgICAgICAgICAgPGkgKm5nRm9yPVwibGV0IGJ1dHRvbiBvZiBvdGhlckJ1dHRvbnNcIiBjbGFzcz1cInt7YnV0dG9uLmNsYXNzfX1cIiB0aXRsZT1cInt7YnV0dG9uLnRpdGxlfX1cIj48L2k+XG4gICAgICAgICAgPC9kaXY+YFxufSlcbmV4cG9ydCBjbGFzcyBDb250cm9sc0NvbXBvbmVudCBpbXBsZW1lbnRzIE9uSW5pdCB7XG5cbiAgQElucHV0KCkgdW5kb1JlZG86Ym9vbGVhbiA9IHRydWVcbiAgQElucHV0KCkgem9vbVRvRXh0ZW50czpib29sZWFuID0gdHJ1ZVxuICBASW5wdXQoKSBjbGVhcjpib29sZWFuID0gdHJ1ZVxuICBASW5wdXQoKSBzdXJmYWNlSWQ/OiBzdHJpbmcgPSBERUZBVUxUX0FOR1VMQVJfU1VSRkFDRV9JRFxuICBASW5wdXQoKSBjbGVhck1lc3NhZ2U6c3RyaW5nID0gXCJDbGVhciBkYXRhc2V0P1wiXG4gIEBJbnB1dCgpIGJ1dHRvbnM6Q29udHJvbHNDb21wb25lbnRCdXR0b25zID0gW11cbiAgQElucHV0KCkgb3JpZW50YXRpb246c3RyaW5nID0gJ3JvdydcblxuICBtb2RlQnV0dG9uczpDb250cm9sc0NvbXBvbmVudEJ1dHRvbnNcbiAgb3RoZXJCdXR0b25zOkNvbnRyb2xzQ29tcG9uZW50QnV0dG9uc1xuXG4gIHN1cmZhY2U6IFN1cmZhY2VcblxuICBzaG93UGFuQnV0dG9uOmJvb2xlYW4gPSB0cnVlXG4gIHNob3dMYXNzb0J1dHRvbjpib29sZWFuID0gdHJ1ZVxuXG4gIGNvbnN0cnVjdG9yKHByaXZhdGUgZWw6IEVsZW1lbnRSZWYsIHByaXZhdGUgJGpzcGx1bWI6IGpzUGx1bWJTZXJ2aWNlLCBwcml2YXRlIGNkcjpDaGFuZ2VEZXRlY3RvclJlZikgeyB9XG5cbiAgbmdPbkluaXQoKTogdm9pZCB7XG4gICAgdGhpcy5tb2RlQnV0dG9ucyA9IHRoaXMuYnV0dG9ucy5maWx0ZXIoYiA9PiBiLm1vZGUgIT0gbnVsbClcbiAgICB0aGlzLm90aGVyQnV0dG9ucyA9IHRoaXMuYnV0dG9ucy5maWx0ZXIoYiA9PiBiLm1vZGUgPT0gbnVsbClcblxuICAgIHRoaXMuJGpzcGx1bWIuZ2V0U3VyZmFjZSh0aGlzLnN1cmZhY2VJZCwgKHM6IFN1cmZhY2UpID0+IHtcblxuICAgICAgdGhpcy5zdXJmYWNlID0gc1xuXG4gICAgICB0aGlzLnNob3dMYXNzb0J1dHRvbiA9IHMuZ2V0UGx1Z2luKExhc3NvUGx1Z2luLnR5cGUpICE9IG51bGxcbiAgICAgIHRoaXMuc2hvd1BhbkJ1dHRvbiA9IHRoaXMuc2hvd0xhc3NvQnV0dG9uID09PSB0cnVlXG5cbiAgICAgIHRoaXMuc3VyZmFjZS5iaW5kKEVWRU5UX1NVUkZBQ0VfTU9ERV9DSEFOR0VELCAobW9kZTogU3VyZmFjZU1vZGUpID0+IHtcbiAgICAgICAgY29uc3QgY29udHJvbHMgPSB0aGlzLmdldE5hdGl2ZUVsZW1lbnQodGhpcy5lbClcbiAgICAgICAgdGhpcy5zdXJmYWNlLnJlbW92ZUNsYXNzKGNvbnRyb2xzLnF1ZXJ5U2VsZWN0b3JBbGwoJ1tkYXRhLW1vZGVdJyksIENMQVNTX1NFTEVDVEVEX01PREUpXG4gICAgICAgIHRoaXMuc3VyZmFjZS5hZGRDbGFzcyhjb250cm9scy5xdWVyeVNlbGVjdG9yQWxsKGBbZGF0YS1tb2RlPScke21vZGV9J11gKSwgQ0xBU1NfU0VMRUNURURfTU9ERSlcbiAgICAgIH0pO1xuXG4gICAgICB0aGlzLnN1cmZhY2UudG9vbGtpdEluc3RhbmNlLmJpbmQoRVZFTlRfVU5ET1JFRE9fVVBEQVRFLCAoc3RhdGU6IFVuZG9SZWRvVXBkYXRlUGFyYW1zKSA9PiB7XG4gICAgICAgIGNvbnN0IGNvbnRyb2xzID0gdGhpcy5nZXROYXRpdmVFbGVtZW50KHRoaXMuZWwpXG4gICAgICAgIGNvbnRyb2xzLnNldEF0dHJpYnV0ZShBVFRSSUJVVEVfQ0FOX1VORE8sIHN0YXRlLnVuZG9Db3VudCA+IDAgPyBUUlVFIDogRkFMU0UpXG4gICAgICAgIGNvbnRyb2xzLnNldEF0dHJpYnV0ZShBVFRSSUJVVEVfQ0FOX1JFRE8sIHN0YXRlLnJlZG9Db3VudCA+IDAgPyBUUlVFIDogRkFMU0UpXG4gICAgICB9KVxuXG4gICAgICB0aGlzLmNkci5kZXRlY3RDaGFuZ2VzKClcblxuICAgIH0pXG5cbiAgfVxuXG4gIGdldE5hdGl2ZUVsZW1lbnQoY29tcG9uZW50OiBhbnkpIHtcbiAgICByZXR1cm4gKGNvbXBvbmVudC5uYXRpdmVFbGVtZW50IHx8IGNvbXBvbmVudC5fbmF0aXZlRWxlbWVudCB8fCBjb21wb25lbnQubG9jYXRpb24ubmF0aXZlRWxlbWVudCkuY2hpbGROb2Rlc1swXVxuICB9XG5cbiAgcGFuTW9kZSgpIHtcbiAgICB0aGlzLnN1cmZhY2Uuc2V0TW9kZShTVVJGQUNFX01PREVfUEFOKVxuICB9XG5cbiAgc2VsZWN0TW9kZSgpIHtcbiAgICB0aGlzLnN1cmZhY2Uuc2V0TW9kZShTVVJGQUNFX01PREVfU0VMRUNUKVxuICB9XG5cbiAgem9vbVRvRml0KCkge1xuICAgIHRoaXMuc3VyZmFjZS50b29sa2l0SW5zdGFuY2UuY2xlYXJTZWxlY3Rpb24oKVxuICAgIHRoaXMuc3VyZmFjZS56b29tVG9GaXQoKVxuICB9XG5cbiAgdW5kbygpIHtcbiAgICB0aGlzLnN1cmZhY2UudG9vbGtpdEluc3RhbmNlLnVuZG8oKVxuICB9XG5cbiAgcmVkbygpIHtcbiAgICB0aGlzLnN1cmZhY2UudG9vbGtpdEluc3RhbmNlLnJlZG8oKVxuICB9XG5cbiAgZG9DbGVhcigpIHtcbiAgICBjb25zdCB0ID0gdGhpcy5zdXJmYWNlLnRvb2xraXRJbnN0YW5jZVxuICAgIGlmICgodC5nZXROb2RlQ291bnQoKSA9PT0gMCAmJiB0LmdldEdyb3VwQ291bnQoKSA9PT0gMCkgfHwgY29uZmlybSh0aGlzLmNsZWFyTWVzc2FnZSkpIHtcbiAgICAgIHQuY2xlYXIoKVxuICAgIH1cbiAgfVxufVxuIl19

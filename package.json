@@ -1,0 +1,17 @@
+{
+  "name": "-jspblumtoolkig",
+  "version": "1.0.0",
+  "description": "A package installed directly from my Git repo.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TameshwarNirmalkar/-jsplumtoolkit.git"
+  },
+  "keywords": ["git", "npm", "package"],
+  "author": "Tameshwar Nirmalkar",
+  "license": "ISC"
+}

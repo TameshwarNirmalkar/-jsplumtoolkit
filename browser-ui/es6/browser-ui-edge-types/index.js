@@ -1,0 +1,1 @@
+import{EdgeTypePicker as e}from"./edge-type-picker.js";export{EdgeTypePicker}from"./edge-type-picker.js";function r(r,t,p,d){return{template:`<div data-value="{{${t}}}"/>`,rendered:(n,o)=>{const i=o[t]||"";new e(r,n,p,i,d).render(t)}}}export{r as createEdgeTypePickerTag};

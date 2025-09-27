@@ -1,0 +1,1 @@
+import{defineProperty as e}from"../../../_virtual/_rollupPluginBabelHelpers.js";import{EndpointRepresentation as r}from"./endpoint-representation.js";import{TYPE_BLANK_ENDPOINT as t}from"./definitions.js";class o extends r{constructor(r,o){super(r,o);e(this,"type",t)}}e(o,"type",t);export{o as BlankEndpoint};

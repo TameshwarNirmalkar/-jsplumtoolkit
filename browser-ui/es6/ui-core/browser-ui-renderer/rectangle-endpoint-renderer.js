@@ -1,0 +1,1 @@
+import{registerEndpointRenderer as t}from"./browser-jsplumb-instance.js";import{_node as e,_attr as o}from"./svg-util.js";import{RectangleEndpoint as r}from"../core/endpoint/rectangle-endpoint.js";const i="rect";const n=()=>{t(r.type,{makeNode:(t,o)=>e(i,{width:t.w,height:t.h}),updateNode:(t,e)=>{o(e,{width:t.w,height:t.h})}})};export{n as register};

@@ -1,0 +1,1 @@
+import{defineProperty as s}from"../_virtual/_rollupPluginBabelHelpers.js";class i{constructor(i){s(this,"grid",void 0);s(this,"snap",false);s(this,"fitGroupsToGrid",false);if(i!=null){this.snap=i.snap===true;this.grid=i.size;this.fitGroupsToGrid=i.fitGroupsToGrid!==false}}}export{i as GridProfile};

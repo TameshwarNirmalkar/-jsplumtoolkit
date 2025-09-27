@@ -1,0 +1,1 @@
+import{Decorators as e}from"./decorators.js";export{AppendedElementHorizontalAlignmentValues,AppendedElementVerticalAlignmentValues,Decorator,Decorators,SyntheticDecorator}from"./decorators.js";function r(r,o){e.register(r,o)}export{r as registerDecorator};

@@ -1,0 +1,66 @@
+import { PointXY } from "../../core/util";
+/**
+ * @internal
+ */
+export declare function isTouchDevice(): boolean;
+/**
+ * @internal
+ */
+export declare function isMouseDevice(): boolean;
+/**
+ * Force JsPlumb to act as if touch events are available.
+ * @internal
+ * @param value
+ */
+export declare function setForceTouchEvents(value: boolean): void;
+/**
+ * force JsPlumb to act is if pointer events are available.
+ * @internal
+ * @param value
+ */
+export declare function setForceMouseEvents(value: boolean): void;
+export declare function pageLocation(e: Event): PointXY;
+/**
+ *
+ * @internal
+ * @param touches
+ * @param idx
+ */
+export declare function getTouch(touches: TouchList, idx: number): Touch;
+/**
+ *
+ * @internal
+ * @param e
+ */
+export declare function touches(e: any): TouchList;
+/**
+ *
+ * @internal
+ * @param e
+ */
+export declare function touchCount(e: Event): number;
+/**
+ * Gets the page location for the given event, abstracting out differences between touch and mouse events.
+ * @param e
+ * @internal
+ */
+export declare function getPageLocation(e: any): PointXY;
+export interface EventManagerOptions {
+    clickThreshold?: number;
+    dblClickThreshold?: number;
+}
+export declare class EventManager {
+    clickThreshold: number;
+    dblClickThreshold: number;
+    private readonly tapHandler;
+    private readonly mouseEnterExitHandler;
+    constructor(params?: EventManagerOptions);
+    private _doBind;
+    on(el: any, event: string, children?: string | Function, fn?: Function, options?: {
+        passive?: boolean;
+        capture?: boolean;
+        once?: boolean;
+    }): this;
+    off(el: any, event: string, fn: any): this;
+    trigger(el: any, event: string, originalEvent: any, payload?: any, detail?: number): this;
+}

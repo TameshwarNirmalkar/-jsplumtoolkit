@@ -1,0 +1,1 @@
+import{registerEndpointRenderer as t}from"./browser-jsplumb-instance.js";import{_node as e,_attr as o}from"./svg-util.js";import{BlankEndpoint as r}from"../core/endpoint/blank-endpoint.js";const n={width:10,height:0,fill:"transparent",stroke:"transparent"};const s=()=>{t(r.type,{makeNode:(t,o)=>e("rect",n),updateNode:(t,e)=>{o(e,n)}})};export{s as register};

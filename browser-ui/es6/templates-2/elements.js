@@ -1,0 +1,1 @@
+const e={};const t={construct:(t,n,s,o,r,c)=>{let l=e[t];if(!l){throw{message:"Recado: unknown element '"+t+"'"}}else{return new l(n,s,o,r,c)}},register:(t,n)=>{e[t]=n},exists:t=>e[t]!=null};export{t as Elements};
